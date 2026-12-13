@@ -35,3 +35,9 @@ export function toast(msg, isErr = false) {
 }
 
 export function monthLabel(ym) { const [y, m] = ym.split('-').map(Number); return `${BULAN[m - 1]} ${y}`; }
+
+/** Tanggal yyyy-mm-dd ditambah n hari (dihitung di UTC agar tidak bergeser zona waktu). */
+export function addDaysStr(ds, n) {
+  const { y, m, d } = parts(ds);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}

@@ -1,7 +1,7 @@
 // Tab Ketersediaan: tampilan harian dan pekanan.
 import { $, esc, shortLab, todayStr, longDate, shortDate } from './utils.js';
 import { apiGet } from './api.js';
-import { state, avCache } from './state.js';
+import { state, avCache, minPesan } from './state.js';
 import { prefillPesan, prefillBatal } from './pesan.js';
 
 let view = 'day';
@@ -16,7 +16,7 @@ export const itemAt = (av, lab, ke) => av.terpakai.find((it) => it.lab === lab &
 const jurnalAt = (av, lab, ke) => av.jurnal.some((it) => it.lab === lab && it.mulai <= ke && ke <= it.selesai);
 
 const legend = (k) => `<div class="mt-3 flex flex-wrap gap-2 text-sm">
-  <span class="${k} ${k}-free">Kosong</span><span class="${k} ${k}-busy">Jadwal tetap</span><span class="${k} ${k}-book">Pemesanan</span></div>`;
+  <span class="${k} ${k}-free">Kosong</span><span class="${k} ${k}-busy">Jadwal tetap</span><span class="${k} ${k}-book">Pesanan disetujui</span></div>`;
 // Kelas Tailwind harus tertulis utuh agar ikut ter-build: slot slot-free slot-busy slot-book chip chip-free chip-busy chip-book
 
 function istirahatRow(cols) {
@@ -29,21 +29,29 @@ function renderDay(av) {
   const title = `<p class="mb-2 font-bold">${esc(longDate(av.tanggal))}</p>`;
   if (av.libur) return `${title}<p>Libur${av.keterangan ? ': ' + esc(av.keterangan) : ''}. Tidak ada jadwal lab.</p>`;
   const future = av.tanggal >= todayStr();
+  const bisaPesan = av.tanggal >= minPesan(todayStr());
+  const menungguAt = (lab, ke) => (av.menunggu || []).filter((it) => it.lab === lab && it.mulai <= ke && ke <= it.selesai).length;
   let rows = '';
   for (const j of cfg.jam) {
     rows += `<tr><td class="whitespace-nowrap">Jam ke-${j.ke}<small class="block text-slate-500 dark:text-slate-400">${j.mulai}–${j.selesai}</small></td>`;
     for (const lab of cfg.labs) {
       const it = itemAt(av, lab, j.ke);
       const done = jurnalAt(av, lab, j.ke) ? '<span class="tag">✔ jurnal terisi</span>' : '';
+      const n = menungguAt(lab, j.ke);
+      const tunggu = n ? `<span class="tag">⏳ ${n} permintaan menunggu</span>` : '';
       if (it) {
-        const cls = it.sumber === 'Pemesanan' ? 'slot-book' : 'slot-busy';
-        const cancel = it.id && future
-          ? ` <button type="button" class="btn btn-ghost btn-sm" data-cancel="${esc(it.id)}">Batalkan</button>` : '';
-        rows += `<td><div class="slot ${cls}"><b>${esc(it.kelas || '-')}</b> · ${esc(it.mapel || '')}<br>${esc(it.nama || '')}<br>
-          <span class="tag">${esc(it.sumber)}${it.id ? ' · ' + esc(it.id) : ''}</span> ${done}${cancel}</div></td>`;
+        const pesanan = it.sumber === 'Pemesanan';
+        const cls = pesanan ? 'slot-book' : 'slot-busy';
+        const label = pesanan ? 'Pesanan disetujui' : it.sumber;
+        const aksi = pesanan
+          ? (it.id && future ? ` <button type="button" class="btn btn-ghost btn-sm" data-cancel="${esc(it.id)}">Batalkan</button>` : '')
+          : (bisaPesan ? ` <button type="button" class="btn btn-ghost btn-sm" data-book="${esc(lab)}|${it.mulai}|1|${it.selesai}">Minta slot</button>` : '');
+        const ganti = pesanan && it.menggantikan ? `<br><small>Menggantikan: ${esc(it.menggantikan)}</small>` : '';
+        rows += `<td><div class="slot ${cls}"><b>${esc(it.kelas || '-')}</b> · ${esc(it.mapel || '')}<br>${esc(it.nama || '')}${ganti}<br>
+          <span class="tag">${esc(label)}${it.id ? ' · ' + esc(it.id) : ''}</span> ${done}${tunggu}${aksi}</div></td>`;
       } else {
-        const book = future ? `<button type="button" class="btn btn-ghost btn-sm" data-book="${esc(lab)}|${j.ke}">Pesan</button>` : '';
-        rows += `<td><div class="slot slot-free"><span>Kosong ${done}</span>${book}</div></td>`;
+        const book = bisaPesan ? `<button type="button" class="btn btn-ghost btn-sm" data-book="${esc(lab)}|${j.ke}">Pesan</button>` : '';
+        rows += `<td><div class="slot slot-free"><span>Kosong ${done}${tunggu}</span>${book}</div></td>`;
       }
     }
     rows += '</tr>';
@@ -108,7 +116,7 @@ export function initAvailability() {
     const c = e.target.closest('[data-cancel]');
     if (c) return prefillBatal(c.dataset.cancel);
     const b = e.target.closest('[data-book]');
-    if (b) { const [lab, ke] = b.dataset.book.split('|'); prefillPesan($('#av-date').value, lab, ke); }
+    if (b) { const [lab, ke, ambil, sampai] = b.dataset.book.split('|'); prefillPesan($('#av-date').value, lab, ke, ambil === '1', sampai || ke); }
   });
   loadAv();
 }

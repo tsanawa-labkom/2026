@@ -9,7 +9,7 @@ function renderRingkasan(s) {
   const k = pct(s.sesiTerisi, s.sesiTerjadwal);
   const tiles = [
     tile('Kepatuhan jurnal', k === null ? '–' : `${k}%`, `${s.sesiTerisi} dari ${s.sesiTerjadwal} sesi terjadwal sudah diisi jurnalnya`, k === null ? '' : bar(k)),
-    tile('Jurnal belum diisi', s.belumIsi.length, 'sesi terjadwal tanpa jurnal'),
+    tile('Jurnal belum diisi', s.belumIsi.length, `sesi terjadwal tanpa jurnal · ${s.tanpaIzin.length} pemakaian di luar izin`),
     tile('Kendala belum selesai', s.kendalaTerbuka, `${s.kendalaBulanIni} laporan kendala bulan ini`),
     tile('Jurnal masuk', s.totalJurnal, `${s.hariBerjalan} dari ${s.hariEfektif} hari efektif sudah lewat`)
   ].join('');
@@ -35,6 +35,15 @@ function renderBelum(s) {
     <th scope="col">Mapel</th><th scope="col">Guru</th><th scope="col">Sumber</th></tr></thead><tbody>${tr}</tbody></table>`;
 }
 
+function renderIzin(s) {
+  if (!s.tanpaIzin.length) return '<p class="hint">Semua jurnal cocok dengan jadwal atau pesanan yang disetujui.</p>';
+  const tr = s.tanpaIzin.map((x) => `<tr><td class="whitespace-nowrap">${esc(shortDate(x.tanggal))}</td><td>${jamText(x)}</td>
+    <td class="whitespace-nowrap">${esc(shortLab(x.lab))}</td><td>${esc(x.nama)}</td><td>${esc(x.kelas)}</td><td>${esc(x.mapel)}</td>
+    <td>${esc(x.jenis)}</td><td class="text-xs">${esc(x.seharusnya || '–')}</td></tr>`).join('');
+  return `<table class="tbl"><thead><tr><th scope="col">Tanggal</th><th scope="col">Jam ke</th><th scope="col">Lab</th><th scope="col">Pengguna</th>
+    <th scope="col">Kelas</th><th scope="col">Mapel</th><th scope="col">Keterangan</th><th scope="col">Seharusnya</th></tr></thead><tbody>${tr}</tbody></table>`;
+}
+
 /** Teks pengingat per guru, siap ditempel ke grup. */
 function teksWA(s) {
   const per = {};
@@ -55,9 +64,14 @@ export async function loadSummary() {
     $$('.print-bulan').forEach((el) => { el.textContent = monthLabel(data.bulan); });
     out.innerHTML = renderRingkasan(data);
     $('#b-out').innerHTML = renderBelum(data);
+    $('#b-izin').innerHTML = renderIzin(data);
     const badge = $('#badge-belum');
-    badge.textContent = data.belumIsi.length;
-    badge.hidden = !data.belumIsi.length;
+    const nPantau = data.belumIsi.length + data.tanpaIzin.length;
+    badge.textContent = nPantau;
+    badge.hidden = !nPantau;
+    const bp = $('#badge-pesanan');
+    bp.textContent = data.pesananMenunggu;
+    bp.hidden = !data.pesananMenunggu;
     const bk = $('#badge-kendala');
     bk.textContent = data.kendalaTerbuka;
     bk.hidden = !data.kendalaTerbuka;

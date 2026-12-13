@@ -13,7 +13,7 @@ import { initPengaturan } from './pengaturan.js';
 function showLogin(msg = '') {
   $('#app').hidden = true;
   $('#admin-tabs').hidden = true;
-  $('#btn-keluar').hidden = true;
+  $('#akun').hidden = true;
   $('#login').hidden = false;
   $('#login-msg').textContent = msg;
   $('#l-kode').focus();
@@ -24,7 +24,7 @@ function showApp() {
   $('#login').hidden = true;
   $('#app').hidden = false;
   $('#admin-tabs').hidden = false;
-  $('#btn-keluar').hidden = false;
+  $('#akun').hidden = false;
   if (!started) {
     started = true;
     initRingkasan();

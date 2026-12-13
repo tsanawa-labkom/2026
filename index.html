@@ -31,7 +31,7 @@
     <button type="button" role="tab" class="tab" id="tab-beranda" aria-selected="true" tabindex="0">Beranda</button>
     <button type="button" role="tab" class="tab" id="tab-jadwal" aria-selected="false" tabindex="-1">Ketersediaan</button>
     <button type="button" role="tab" class="tab" id="tab-jurnal" aria-selected="false" tabindex="-1">Isi Jurnal</button>
-    <button type="button" role="tab" class="tab" id="tab-pesan" aria-selected="false" tabindex="-1">Pesan Lab</button>
+    <button type="button" role="tab" class="tab" id="tab-pesan" aria-selected="false" tabindex="-1">Minta Lab</button>
     <button type="button" role="tab" class="tab" id="tab-riwayat" aria-selected="false" tabindex="-1">Riwayat Jurnal</button>
     <button type="button" role="tab" class="tab" id="tab-sop" aria-selected="false" tabindex="-1">SOP</button>
     </div>
@@ -54,7 +54,7 @@
         <input class="input" type="month" id="br-bulan">
       </div>
       <button type="button" class="btn" id="br-jurnal">Isi jurnal</button>
-      <button type="button" class="btn btn-ghost" id="br-pesan">Pesan lab</button>
+      <button type="button" class="btn btn-ghost" id="br-pesan">Minta lab</button>
     </div>
     <div id="br-out"><div class="card"><p class="hint">Memuat…</p></div></div>
   </section>
@@ -181,8 +181,8 @@
   <!-- PEMESANAN -->
   <section role="tabpanel" id="panel-pesan" aria-labelledby="tab-pesan" hidden>
     <div class="card">
-      <h2 class="mb-1 text-lg font-bold">Pesan Laboratorium</h2>
-      <p class="hint mb-4">Untuk memakai lab di luar jadwal tetap. Jam yang sudah terisi tidak bisa dipesan.
+      <h2 class="mb-1 text-lg font-bold">Minta Pemakaian Laboratorium</h2>
+      <p class="hint mb-4">Untuk memakai lab di luar jadwal tetap. Permintaan baru berlaku setelah disetujui Kepala Lab.
         Sesuai SOP, pemakaian di luar jadwal diajukan paling lambat 1 (satu) hari sebelumnya.
         <button type="button" class="font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400" data-sop="penggunaan">Lihat SOP</button></p>
       <form id="f-pesan" novalidate>
@@ -190,7 +190,7 @@
           <div class="field">
             <label class="label req" for="p-tanggal">Tanggal</label>
             <input class="input" type="date" id="p-tanggal" name="tanggal" required data-error="e-p-tanggal">
-            <span class="error-msg" id="e-p-tanggal">Pilih tanggal hari ini atau sesudahnya.</span>
+            <span class="error-msg" id="e-p-tanggal">Pilih tanggal paling cepat besok.</span>
           </div>
           <div class="field">
             <label class="label req" for="p-lab">Laboratorium</label>
@@ -224,21 +224,38 @@
             <span class="error-msg" id="e-p-kode">Masukkan kode akses.</span>
           </div>
         </div>
-        <div class="mt-4"><button class="btn" type="submit">Kirim pemesanan</button></div>
+        <p id="p-info" class="slot slot-book mt-4 text-sm" hidden></p>
+        <div id="p-ambil" class="slot slot-busy mt-4 text-sm" hidden>
+          <p><b>Slot ini sudah terjadwal:</b> <span id="p-ambil-siapa"></span>.</p>
+          <label class="mt-2 flex items-start gap-2">
+            <input type="checkbox" id="p-ambil-cb" name="ambilJadwal" value="1" class="mt-0.5 accent-brand-700">
+            <span>Saya meminta memakai slot terjadwal ini dan sudah berkoordinasi dengan guru yang bersangkutan. Tulis hasil koordinasinya di kolom Keperluan.</span>
+          </label>
+        </div>
+        <div class="mt-4"><button class="btn" type="submit">Kirim permintaan</button></div>
       </form>
       <p id="p-hasil" class="slot slot-book mt-4" hidden></p>
     </div>
 
     <div class="card">
+      <div class="mb-2 flex flex-wrap items-center gap-3">
+        <h2 class="mr-auto text-lg font-bold">Permintaan saya</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="p-saya-muat">Muat ulang</button>
+      </div>
+      <p class="hint mb-2">Permintaan yang dikirim dari perangkat ini.</p>
+      <div id="p-saya"></div>
+    </div>
+
+    <div class="card">
       <details id="batal-box">
         <summary class="cursor-pointer font-semibold">Batalkan pemesanan</summary>
-        <p class="hint mt-2">Buka tab Ketersediaan, lalu tekan <b>Batalkan</b> pada slot pesanan Anda. ID pesanan akan terisi sendiri di sini.</p>
+        <p class="hint mt-2">Tekan <b>Batalkan</b> pada daftar Permintaan saya atau pada slot pesanan di tab Ketersediaan. ID pesanan akan terisi sendiri di sini.</p>
         <form id="f-batal" novalidate class="mt-3">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div class="field">
               <label class="label req" for="b-id">ID pemesanan</label>
-              <input class="input" id="b-id" name="id" readonly tabindex="-1" placeholder="Pilih dari tab Ketersediaan" aria-describedby="h-b-id">
-              <span class="hint" id="h-b-id">Terisi dari tab Ketersediaan.</span>
+              <input class="input" id="b-id" name="id" readonly tabindex="-1" placeholder="Pilih dari daftar" aria-describedby="h-b-id">
+              <span class="hint" id="h-b-id">Terisi dari Permintaan saya atau tab Ketersediaan.</span>
             </div>
             <div class="field">
               <label class="label req" for="b-nama">Nama pemesan</label>

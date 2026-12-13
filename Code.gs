@@ -38,8 +38,9 @@ const SH = {
 };
 
 const HEADERS = {
-  Jadwal: ['Hari', 'Jam Mulai', 'Jam Selesai', 'Lab', 'Kelas', 'Mapel', 'Guru'],
-  Pemesanan: ['ID', 'Dibuat', 'Tanggal', 'Lab', 'Jam Mulai', 'Jam Selesai', 'Nama', 'Kelas', 'Keperluan', 'Status'],
+  Jadwal: ['Hari', 'Jam Mulai', 'Jam Selesai', 'Lab', 'Kelas', 'Mapel', 'Guru', 'Berlaku Mulai'],
+  Pemesanan: ['ID', 'Dibuat', 'Tanggal', 'Lab', 'Jam Mulai', 'Jam Selesai', 'Nama', 'Kelas', 'Keperluan', 'Status',
+              'Menggantikan Jadwal', 'Catatan Admin', 'Diputuskan'],
   Jurnal: ['ID', 'Dibuat', 'Tanggal', 'Lab', 'Jam Mulai', 'Jam Selesai', 'Nama', 'Jabatan', 'Kelas', 'Mapel/Keperluan',
            'Kegiatan', 'Jumlah Pengguna', 'PC Dipakai', 'Kondisi', 'Kendala',
            'Status Tindak Lanjut', 'Catatan Tindak Lanjut', 'Tanggal Selesai'],
@@ -47,6 +48,8 @@ const HEADERS = {
   Libur: ['Tanggal', 'Sampai (opsional)', 'Keterangan']
 };
 const STATUS_TL = ['Baru', 'Diproses', 'Selesai'];
+// SOP Penggunaan: pemakaian di luar jadwal diajukan paling lambat 1 hari sebelumnya.
+const MIN_HARI_PESAN = 1;
 
 // ====== SETUP (jalankan sekali) ======
 function setup() {
@@ -66,6 +69,7 @@ function setup() {
     sh.getRange(1, 1, 1, h.length).setFontWeight('bold').setBackground('#e8eef7');
   });
   ss.getSheetByName(SH.LIBUR).getRange('A:B').setNumberFormat('@');
+  ss.getSheetByName(SH.JADWAL).getRange('H:H').setNumberFormat('@');
   // Kolom tanggal disimpan sebagai teks (yyyy-mm-dd) agar tidak bergeser zona waktu.
   ss.getSheetByName(SH.PESAN).getRange('C:C').setNumberFormat('@');
   ss.getSheetByName(SH.JURNAL).getRange('C:C').setNumberFormat('@');
@@ -88,6 +92,7 @@ function doGet(e) {
       case 'week':         return out_({ ok: true, data: getWeek_(p.date) });
       case 'jurnal':       return out_({ ok: true, data: listJurnal_(p.from, p.to) });
       case 'publik':       return out_({ ok: true, data: publicSummary_(p.bulan) });
+      case 'statusPesan':  return out_({ ok: true, data: statusPesan_(p.ids) });
       default:             return out_({ ok: false, error: 'Aksi tidak dikenal.' });
     }
   } catch (err) {
@@ -132,45 +137,30 @@ function getConfig_() {
     jam: JAM,
     istirahat: ISTIRAHAT,
     hariLibur: HARI_LIBUR,
+    minHariPesan: MIN_HARI_PESAN,
     nama: unique_(master.map(function (r) { return r[0]; })),
     kelas: unique_(master.map(function (r) { return r[1]; }))
   };
 }
 
-/** Semua pemakaian (jadwal tetap + pemesanan aktif + jurnal) pada satu tanggal. */
-function getAvailability_(dateStr) {
+/** Semua pemakaian (jadwal yang berlaku + pesanan disetujui + jurnal) pada satu tanggal. */
+function getAvailability_(dateStr, ctx) {
+  ctx = ctx || loadCtx_();
   const date = parseDate_(dateStr);
   const hari = hariOf_(date);
-  const result = { tanggal: dateStr, hari: hari, libur: HARI_LIBUR.indexOf(hari) >= 0, keterangan: '', terpakai: [], jurnal: [] };
+  const result = { tanggal: dateStr, hari: hari, libur: HARI_LIBUR.indexOf(hari) >= 0, keterangan: '',
+                   terpakai: [], menunggu: [], jurnal: [] };
   if (!result.libur) {
-    const ket = liburOf_(dateStr, liburList_());
+    const ket = liburOf_(dateStr, ctx.libur);
     if (ket !== null) { result.libur = true; result.keterangan = ket; }
   }
   if (result.libur) return result;
 
-  rows_(SH.JADWAL).forEach(function (r) {
-    if (normHari_(r[0]) !== hari) return;
-    const it = slot_(r[3], r[1], r[2]);
-    if (!it) return;
-    it.kelas = str_(r[4]); it.mapel = str_(r[5]); it.nama = str_(r[6]); it.sumber = 'Jadwal tetap';
-    result.terpakai.push(it);
-  });
-
-  rows_(SH.PESAN).forEach(function (r) {
-    if (dateText_(r[2]) !== dateStr || str_(r[9]) !== 'Aktif') return;
-    const it = slot_(r[3], r[4], r[5]);
-    if (!it) return;
-    it.id = str_(r[0]); it.nama = str_(r[6]); it.kelas = str_(r[7]); it.mapel = str_(r[8]); it.sumber = 'Pemesanan';
-    result.terpakai.push(it);
-  });
-
-  rows_(SH.JURNAL).forEach(function (r) {
-    if (dateText_(r[2]) !== dateStr) return;
-    const it = slot_(r[3], r[4], r[5]);
-    if (!it) return;
-    it.nama = str_(r[6]); it.kelas = str_(r[8]); it.mapel = str_(r[9]);
-    result.jurnal.push(it);
-  });
+  result.terpakai = planFor_(dateStr, ctx);
+  result.menunggu = ctx.pesanan.filter(function (p) { return p.tanggal === dateStr && p.status === 'Menunggu'; })
+    .map(function (p) { return { id: p.id, lab: p.lab, mulai: p.mulai, selesai: p.selesai, nama: p.nama, kelas: p.kelas, mapel: p.keperluan }; });
+  result.jurnal = ctx.jurnal.filter(function (j) { return j.tanggal === dateStr; })
+    .map(function (j) { return { lab: j.lab, mulai: j.mulai, selesai: j.selesai, nama: j.nama, kelas: j.kelas, mapel: j.mapel }; });
   return result;
 }
 
@@ -181,11 +171,12 @@ function getWeek_(dateStr) {
   const back = (d.getDay() + 1) % 7;
   const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - back);
   const days = [];
+  const ctx = loadCtx_();
   for (let i = 0; i < 7; i++) {
     const di = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
     const s = fmt_(di);
     if (HARI_LIBUR.indexOf(hariOf_(di)) >= 0) continue;
-    days.push(getAvailability_(s));
+    days.push(getAvailability_(s, ctx));
   }
   return days;
 }
@@ -230,26 +221,28 @@ function addPesan_(b) {
   req_(b.nama, 'Nama');
   req_(b.keperluan, 'Keperluan');
 
-  const today = fmt_(new Date());
-  if (tanggal < today) throw new Error('Tanggal sudah lewat.');
-  const av = getAvailability_(tanggal);
+  const minDate = fmt_(addDays_(new Date(), MIN_HARI_PESAN));
+  if (tanggal < minDate) throw new Error('Sesuai SOP, permintaan diajukan paling lambat ' + MIN_HARI_PESAN + ' hari sebelumnya. Tanggal paling cepat: ' + minDate + '.');
+  const ctx = loadCtx_();
+  const av = getAvailability_(tanggal, ctx);
   if (av.libur) throw new Error('Tanggal itu libur' + (av.keterangan ? ' (' + av.keterangan + ')' : ' (' + av.hari + ')') + '.');
 
-  const bentrok = av.terpakai.filter(function (it) {
-    return it.lab === s.lab && it.mulai <= s.selesai && s.mulai <= it.selesai;
-  });
+  const bentrok = av.terpakai.filter(function (it) { return overlap_(it, s); });
+  const pesanan = bentrok.filter(function (it) { return it.sumber === 'Pemesanan'; });
+  if (pesanan.length) throw new Error('Bentrok dengan pesanan yang sudah disetujui: ' + desc_(pesanan[0]) + '.');
+  let ganti = '';
   if (bentrok.length) {
-    const x = bentrok[0];
-    throw new Error('Bentrok dengan ' + x.sumber.toLowerCase() + ': jam ke-' + x.mulai +
-      (x.selesai !== x.mulai ? '–' + x.selesai : '') + ' (' + [x.kelas, x.nama].filter(String).join(', ') + ').');
+    if (String(b.ambilJadwal) !== '1')
+      throw new Error('Slot ini terjadwal untuk ' + bentrok.map(desc_).join('; ') + '. Centang permintaan slot terjadwal bila sudah berkoordinasi.');
+    ganti = bentrok.map(desc_).join('; ');
   }
 
   const id = newId_('P');
   sheet_(SH.PESAN).appendRow([
     id, new Date(), tanggal, s.lab, s.mulai, s.selesai,
-    clean_(b.nama), clean_(b.kelas), clean_(b.keperluan), 'Aktif'
+    clean_(b.nama), clean_(b.kelas), clean_(b.keperluan), 'Menunggu', ganti, '', ''
   ]);
-  return { id: id };
+  return { id: id, status: 'Menunggu' };
 }
 
 function batalPesan_(b) {
@@ -258,14 +251,107 @@ function batalPesan_(b) {
   const sh = sheet_(SH.PESAN);
   const data = sh.getDataRange().getValues();
   for (let i = 1; i < data.length; i++) {
-    if (str_(data[i][0]) === String(b.id)) {
-      if (str_(data[i][6]).toLowerCase() !== String(b.nama).trim().toLowerCase())
-        throw new Error('Nama tidak sama dengan nama pemesan.');
-      sh.getRange(i + 1, 10).setValue('Dibatalkan');
-      return { id: b.id };
-    }
+    if (str_(data[i][0]) !== String(b.id)) continue;
+    if (str_(data[i][6]).toLowerCase() !== String(b.nama).trim().toLowerCase())
+      throw new Error('Nama tidak sama dengan nama pemesan.');
+    const st = normStatus_(data[i][9]);
+    if (st !== 'Menunggu' && st !== 'Disetujui') throw new Error('Pesanan ini sudah ' + st.toLowerCase() + '.');
+    sh.getRange(i + 1, 10).setValue('Dibatalkan');
+    return { id: b.id };
   }
   throw new Error('ID pemesanan tidak ditemukan.');
+}
+
+/** Status beberapa pesanan sekaligus (ID dipisah koma), untuk pemesan memantau permintaannya. */
+function statusPesan_(ids) {
+  const want = String(ids || '').split(',').map(str_).filter(String).slice(0, 10);
+  return loadPesanan_().filter(function (p) { return want.indexOf(p.id) >= 0; }).map(function (p) {
+    return { id: p.id, tanggal: p.tanggal, lab: p.lab, mulai: p.mulai, selesai: p.selesai, keperluan: p.keperluan,
+             status: p.status, catatan: p.catatanAdmin, menggantikan: p.ganti };
+  });
+}
+
+// ====== RENCANA PEMAKAIAN ======
+/** Muat semua data yang dibutuhkan sekali per permintaan. */
+function loadCtx_() {
+  return { jadwal: loadJadwal_(), pesanan: loadPesanan_(), jurnal: readJurnal_(), libur: liburList_() };
+}
+
+/** Baris jadwal beserta versinya. Kolom Berlaku Mulai kosong = versi paling awal. */
+function loadJadwal_() {
+  const rows = rows_(SH.JADWAL).map(function (r) {
+    const s = slot_(r[3], r[1], r[2]);
+    const hari = normHari_(r[0]);
+    if (!s || !hari) return null;
+    return { versi: dateText_(r[7]), hari: hari, lab: s.lab, mulai: s.mulai, selesai: s.selesai,
+             kelas: str_(r[4]), mapel: str_(r[5]), nama: str_(r[6]), sumber: 'Jadwal tetap' };
+  }).filter(Boolean);
+  const versi = unique_(rows.map(function (r) { return r.versi || '0000-00-00'; })).sort();
+  return { rows: rows, versi: versi };
+}
+
+/** Versi jadwal yang berlaku pada tanggal itu (null = belum ada versi yang berlaku). */
+function versiPada_(ds, jadwal) {
+  let v = null;
+  jadwal.versi.forEach(function (x) { if (x <= ds) v = x; });
+  return v;
+}
+
+function normStatus_(v) {
+  const t = str_(v);
+  return t === 'Aktif' ? 'Disetujui' : t; // data lama sebelum ada persetujuan
+}
+
+function loadPesanan_() {
+  return rows_(SH.PESAN).map(function (r) {
+    const s = slot_(r[3], r[4], r[5]);
+    if (!s) return null;
+    return { id: str_(r[0]), dibuat: r[1] instanceof Date ? fmt_(r[1]) : str_(r[1]), tanggal: dateText_(r[2]),
+             lab: s.lab, mulai: s.mulai, selesai: s.selesai, nama: str_(r[6]), kelas: str_(r[7]), keperluan: str_(r[8]),
+             status: normStatus_(r[9]), ganti: str_(r[10]), catatanAdmin: str_(r[11]), diputuskan: dateText_(r[12]) };
+  }).filter(Boolean);
+}
+
+/** Rencana pemakaian satu tanggal: jadwal versi berlaku, lalu pesanan disetujui menggantikan slot yang bertumpuk. */
+function planFor_(ds, ctx) {
+  const hari = hariOf_(parseDate_(ds));
+  const v = versiPada_(ds, ctx.jadwal);
+  const disetujui = ctx.pesanan.filter(function (p) { return p.tanggal === ds && p.status === 'Disetujui'; })
+    .map(function (p) {
+      return { id: p.id, lab: p.lab, mulai: p.mulai, selesai: p.selesai, nama: p.nama, kelas: p.kelas,
+               mapel: p.keperluan, sumber: 'Pemesanan', menggantikan: p.ganti };
+    });
+  const jadwal = [];
+  if (v !== null) ctx.jadwal.rows.forEach(function (r) {
+    if ((r.versi || '0000-00-00') !== v || r.hari !== hari) return;
+    // Jam yang diambil pesanan disetujui dilepas; sisa jam jadwal tetap berlaku
+    let seg = null;
+    for (let k = r.mulai; k <= r.selesai + 1; k++) {
+      const bebas = k <= r.selesai && !disetujui.some(function (p) { return p.lab === r.lab && p.mulai <= k && k <= p.selesai; });
+      if (bebas && !seg) seg = { lab: r.lab, mulai: k, selesai: k, kelas: r.kelas, mapel: r.mapel, nama: r.nama, sumber: r.sumber };
+      else if (bebas) seg.selesai = k;
+      else if (seg) { jadwal.push(seg); seg = null; }
+    }
+  });
+  return jadwal.concat(disetujui);
+}
+
+function desc_(it) {
+  const jam = it.mulai === it.selesai ? it.mulai : it.mulai + '–' + it.selesai;
+  return 'jam ke-' + jam + ' ' + [it.kelas, it.mapel, it.nama].filter(String).join(', ');
+}
+
+function addDays_(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+
+/** Nama dianggap sama bila inti namanya sama, tanpa sapaan (Bpk, Ibu, Pak, Bu) dan tanda baca. */
+function samaNama_(a, b) {
+  const n = function (x) { return String(x || '').toLowerCase().replace(/\b(bpk|bapak|pak|ibu|bu)\b\.?/g, '').replace(/[^a-z]/g, ''); };
+  const x = n(a), y = n(b);
+  return !!x && !!y && (x.indexOf(y) >= 0 || y.indexOf(x) >= 0);
+}
+function samaKelas_(a, b) {
+  const n = function (x) { return String(x || '').toUpperCase().replace(/\s+/g, ''); };
+  return !!n(a) && n(a) === n(b);
 }
 
 // ====== UTIL ======
@@ -376,6 +462,7 @@ function adminRoute_(b) {
     case 'adminUpdKendala':  return adminUpdKendala_(b);
     case 'adminPesanan':     return adminPesanan_(b);
     case 'adminBatalPesan':  return adminBatalPesan_(b);
+    case 'adminPutusPesan':  return adminPutusPesan_(b);
     case 'adminSetKode':     return adminSetKode_(b);
     default: throw new Error('Aksi admin tidak dikenal.');
   }
@@ -442,19 +529,9 @@ function buildSummary_(bulanStr) {
   const now = new Date();
   const today = fmt_(now);
   const nowHM = Utilities.formatDate(now, TZ, 'HH.mm');
-  const libur = liburList_();
-
-  const jadwal = rows_(SH.JADWAL).map(function (r) {
-    const s = slot_(r[3], r[1], r[2]);
-    return s && normHari_(r[0]) ? { hari: normHari_(r[0]), lab: s.lab, mulai: s.mulai, selesai: s.selesai,
-      kelas: str_(r[4]), mapel: str_(r[5]), nama: str_(r[6]), sumber: 'Jadwal tetap' } : null;
-  }).filter(Boolean);
-  const pesan = rows_(SH.PESAN).filter(function (r) { return str_(r[9]) === 'Aktif'; }).map(function (r) {
-    const s = slot_(r[3], r[4], r[5]);
-    return s ? { tanggal: dateText_(r[2]), lab: s.lab, mulai: s.mulai, selesai: s.selesai,
-      nama: str_(r[6]), kelas: str_(r[7]), mapel: str_(r[8]), sumber: 'Pemesanan', id: str_(r[0]) } : null;
-  }).filter(Boolean);
-  const jurnal = readJurnal_();
+  const ctx = loadCtx_();
+  const libur = ctx.libur;
+  const jurnal = ctx.jurnal;
 
   // Hari efektif dalam bulan itu
   const hariEfektif = [], hariBerjalan = [];
@@ -472,9 +549,7 @@ function buildSummary_(bulanStr) {
   let terjadwal = 0, terisi = 0;
   const belumIsi = [];
   hariBerjalan.forEach(function (h) {
-    const rencana = jadwal.filter(function (x) { return x.hari === h.hari; })
-      .concat(pesan.filter(function (x) { return x.tanggal === h.ds; }));
-    rencana.forEach(function (p) {
+    planFor_(h.ds, ctx).forEach(function (p) {
       // Sesi hari ini yang belum selesai belum dihitung
       if (h.ds === today && JAM[p.selesai - 1].selesai > nowHM) return;
       terjadwal++;
@@ -489,6 +564,20 @@ function buildSummary_(bulanStr) {
   // Pemakaian nyata dari jurnal bulan ini (jam yang sama di lab yang sama dihitung sekali)
   const prefix = m[1] + '-' + m[2];
   const jb = jurnal.filter(function (j) { return j.tanggal.indexOf(prefix) === 0; });
+
+  // Jurnal yang tidak cocok dengan jadwal berlaku maupun pesanan disetujui
+  const tanpaIzin = [];
+  const planCache = {};
+  jb.forEach(function (j) {
+    const plan = planCache[j.tanggal] = planCache[j.tanggal] || planFor_(j.tanggal, ctx);
+    const cocok = plan.filter(function (p) { return overlap_(p, j); });
+    const sesuai = cocok.some(function (p) { return samaNama_(p.nama, j.nama) || samaKelas_(p.kelas, j.kelas); });
+    if (sesuai) return;
+    tanpaIzin.push({ tanggal: j.tanggal, lab: j.lab, mulai: j.mulai, selesai: j.selesai, nama: j.nama, kelas: j.kelas,
+      mapel: j.mapel, jenis: cocok.length ? 'Berbeda dari jadwal' : 'Tanpa jadwal atau izin',
+      seharusnya: cocok.map(desc_).join('; ') });
+  });
+  tanpaIzin.sort(function (a, b2) { return b2.tanggal.localeCompare(a.tanggal) || a.mulai - b2.mulai; });
   const perLab = LABS.map(function (lab) {
     const jam = {};
     let sesi = 0;
@@ -518,6 +607,8 @@ function buildSummary_(bulanStr) {
     sesiTerjadwal: terjadwal,
     sesiTerisi: terisi,
     belumIsi: belumIsi,
+    tanpaIzin: tanpaIzin,
+    pesananMenunggu: ctx.pesanan.filter(function (p) { return p.status === 'Menunggu' && p.tanggal >= today; }).length,
     totalJurnal: jb.length,
     perLab: perLab,
     perMapel: group('mapel'),
@@ -556,12 +647,35 @@ function adminUpdKendala_(b) {
 
 function adminPesanan_(b) {
   const from = b.from ? fmt_(parseDate_(b.from)) : '0000-00-00';
-  return rows_(SH.PESAN).map(function (r) {
-    return { id: str_(r[0]), tanggal: dateText_(r[2]), lab: normLab_(r[3]), mulai: parseInt(r[4], 10), selesai: parseInt(r[5], 10),
-      nama: str_(r[6]), kelas: str_(r[7]), keperluan: str_(r[8]), status: str_(r[9]) };
-  }).filter(function (p) { return p.tanggal >= from; })
+  return loadPesanan_().filter(function (p) { return p.tanggal >= from; })
     .sort(function (a, b2) { return a.tanggal.localeCompare(b2.tanggal) || a.mulai - b2.mulai; })
     .slice(0, 300);
+}
+
+/** Setujui atau tolak permintaan. Persetujuan dicek ulang terhadap pesanan lain yang sudah disetujui. */
+function adminPutusPesan_(b) {
+  req_(b.id, 'ID pemesanan');
+  if (['Disetujui', 'Ditolak'].indexOf(b.keputusan) < 0) throw new Error('Keputusan tidak valid.');
+  if (b.keputusan === 'Ditolak') req_(b.catatan, 'Alasan penolakan');
+  const sh = sheet_(SH.PESAN);
+  const data = sh.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (str_(data[i][0]) !== String(b.id)) continue;
+    if (normStatus_(data[i][9]) !== 'Menunggu') throw new Error('Pesanan ini sudah ' + normStatus_(data[i][9]).toLowerCase() + '.');
+    const s = slot_(data[i][3], data[i][4], data[i][5]);
+    const tanggal = dateText_(data[i][2]);
+    let ganti = str_(data[i][10]);
+    if (b.keputusan === 'Disetujui') {
+      const ctx = loadCtx_();
+      const plan = planFor_(tanggal, ctx).filter(function (p) { return overlap_(p, s); });
+      const lain = plan.filter(function (p) { return p.sumber === 'Pemesanan'; });
+      if (lain.length) throw new Error('Bentrok dengan pesanan lain yang sudah disetujui: ' + desc_(lain[0]) + '.');
+      ganti = plan.map(desc_).join('; '); // catat jadwal yang digantikan saat ini
+    }
+    sh.getRange(i + 1, 10, 1, 4).setValues([[b.keputusan, ganti, clean_(b.catatan), fmt_(new Date())]]);
+    return { id: b.id, status: b.keputusan };
+  }
+  throw new Error('ID pemesanan tidak ditemukan.');
 }
 
 function adminBatalPesan_(b) {
