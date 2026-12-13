@@ -1,5 +1,5 @@
 // Tab Kendala: tindak lanjut laporan kerusakan dari jurnal.
-import { $, esc, shortLab, longDate, toast, loader } from '../utils.js';
+import { $, esc, shortLab, longDate, toast } from '../utils.js';
 import { adminCall } from './session.js';
 import { loadSummary } from './ringkasan.js';
 
@@ -30,7 +30,7 @@ function card(k) {
 
 export async function loadKendala() {
   const out = $('#k-out');
-  out.innerHTML = `<div class="card">${loader()}</div>`;
+  out.innerHTML = '<div class="card"><p class="hint">Memuat…</p></div>';
   try {
     const list = await adminCall('adminKendala', { filter: $('#k-filter').value });
     out.innerHTML = list.length ? list.map(card).join('')

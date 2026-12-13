@@ -41,7 +41,3 @@ export function addDaysStr(ds, n) {
   const { y, m, d } = parts(ds);
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
-
-/** Penanda sedang memuat (spinner + teks), dipakai di semua bagian yang menunggu data. */
-export const loader = (teks = 'Mohon tunggu, sedang memuat data…') =>
-  `<div class="loader" role="status"><span class="spinner" aria-hidden="true"></span><span>${esc(teks)}</span></div>`;

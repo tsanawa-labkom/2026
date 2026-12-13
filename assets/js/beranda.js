@@ -1,5 +1,5 @@
 // Tab Beranda: informasi umum untuk semua pengunjung (tanpa login).
-import { $, esc, shortLab, todayStr, longDate, monthLabel, loader } from './utils.js';
+import { $, esc, shortLab, todayStr, longDate, monthLabel } from './utils.js';
 import { apiGet } from './api.js';
 import { state } from './state.js';
 import { getAv, itemAt } from './availability.js';
@@ -55,7 +55,7 @@ async function renderStatus() {
 async function loadRingkasan() {
   const out = $('#br-out');
   const bulan = $('#br-bulan').value;
-  out.innerHTML = `<div class="card">${loader()}</div>`;
+  out.innerHTML = '<div class="card"><p class="hint">Memuat…</p></div>';
   try {
     const s = await apiGet({ action: 'publik', bulan });
     const k = pct(s.sesiTerisi, s.sesiTerjadwal);

@@ -1,5 +1,5 @@
 // Tab Pesan Lab: permintaan (menunggu persetujuan Ka Lab), status permintaan, dan pembatalan.
-import { $, esc, shortLab, shortDate, store, todayStr, toast, loader } from './utils.js';
+import { $, esc, shortLab, shortDate, store, todayStr, toast } from './utils.js';
 import { apiGet } from './api.js';
 import { avCache, minPesan } from './state.js';
 import { submitForm, resetKeep } from './forms.js';
@@ -62,7 +62,7 @@ async function loadSaya() {
   const out = $('#p-saya');
   const ids = savedIds();
   if (!ids.length) { out.innerHTML = '<p class="hint">Belum ada permintaan dari perangkat ini.</p>'; return; }
-  out.innerHTML = loader();
+  out.innerHTML = '<p class="hint">Memuat…</p>';
   try {
     const list = await apiGet({ action: 'statusPesan', ids: ids.join(',') });
     const today = todayStr();

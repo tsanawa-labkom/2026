@@ -1,5 +1,5 @@
 // Tab Ketersediaan: tampilan harian dan pekanan.
-import { $, esc, shortLab, todayStr, longDate, shortDate, loader } from './utils.js';
+import { $, esc, shortLab, todayStr, longDate, shortDate } from './utils.js';
 import { apiGet } from './api.js';
 import { state, avCache, minPesan } from './state.js';
 import { prefillPesan, prefillBatal } from './pesan.js';
@@ -87,7 +87,7 @@ function renderWeek(days) {
 export async function loadAv(force = false) {
   const out = $('#av-out');
   const date = $('#av-date').value || todayStr();
-  out.innerHTML = loader();
+  out.innerHTML = '<p class="hint">Memuat…</p>';
   try {
     if (view === 'day') {
       out.innerHTML = renderDay(await getAv(date, force));

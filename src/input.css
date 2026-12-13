@@ -121,13 +121,6 @@
     border: 0 !important; white-space: nowrap !important;
   }
 
-  /* Penanda sedang memuat */
-  .loader { @apply flex items-center gap-3 py-2 text-sm text-slate-600 dark:text-slate-300; }
-  .spinner {
-    @apply inline-block size-5 shrink-0 animate-spin rounded-full border-[3px] border-brand-100 border-t-brand-700
-           motion-reduce:animate-[spin_2s_linear_infinite] dark:border-slate-600 dark:border-t-brand-400;
-  }
-
   /* Efek riak (ripple) saat ditekan */
   .ripple {
     position: absolute; border-radius: 9999px; pointer-events: none; transform: scale(0);
