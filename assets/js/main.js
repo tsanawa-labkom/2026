@@ -4,6 +4,7 @@ import { apiGet, connected } from './api.js';
 import { state } from './state.js';
 import { initTabs } from './tabs.js';
 import { initRipple } from './ripple.js';
+import { initDrawer } from './drawer.js';
 import { initValidation, pairJam } from './forms.js';
 import { initAvailability } from './availability.js';
 import { initJurnal } from './jurnal.js';
@@ -34,6 +35,7 @@ async function init() {
   initTabs();
   initValidation();
   initRipple();
+  initDrawer({ subjudul: 'MTs An-Nawawi 01 Berjan' });
   initSop(); // SOP tidak bergantung pada Google Sheets
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-sop]');

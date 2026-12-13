@@ -11,7 +11,8 @@ export function selectTab(tab, focus = false) {
     document.getElementById(t.id.replace('tab-', 'panel-')).hidden = !on;
   }
   if (focus) tab.focus();
-  tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (tab.offsetParent) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  document.dispatchEvent(new CustomEvent('tabchange', { detail: tab.id }));
 }
 
 export function initTabs() {

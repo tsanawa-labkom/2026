@@ -3,6 +3,7 @@ import { $ } from '../utils.js';
 import { apiPost, connected } from '../api.js';
 import { initTabs } from '../tabs.js';
 import { initRipple } from '../ripple.js';
+import { initDrawer } from '../drawer.js';
 import { initValidation } from '../forms.js';
 import { session, setOnExpire, adminCall } from './session.js';
 import { initRingkasan, loadSummary } from './ringkasan.js';
@@ -13,6 +14,8 @@ import { initPengaturan } from './pengaturan.js';
 function showLogin(msg = '') {
   $('#app').hidden = true;
   $('#admin-tabs').hidden = true;
+  $('#drawer-open').hidden = true;
+  $('#tab-current').hidden = true;
   $('#akun').hidden = true;
   $('#login').hidden = false;
   $('#login-msg').textContent = msg;
@@ -24,6 +27,8 @@ function showApp() {
   $('#login').hidden = true;
   $('#app').hidden = false;
   $('#admin-tabs').hidden = false;
+  $('#drawer-open').hidden = false;
+  $('#tab-current').hidden = false;
   $('#akun').hidden = false;
   if (!started) {
     started = true;
@@ -41,6 +46,7 @@ function init() {
   initTabs();
   initValidation();
   initRipple();
+  initDrawer({ subjudul: 'Admin Lab. Komputer' });
   setOnExpire(showLogin);
 
   if (!connected) { showLogin('Belum terhubung: isi API_URL di assets/js/config.js.'); return; }
