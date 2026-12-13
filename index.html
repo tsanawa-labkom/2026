@@ -31,14 +31,29 @@
 
   <div role="tablist" aria-label="Menu aplikasi"
        class="mb-4 flex overflow-x-auto border-b border-slate-300 [scrollbar-width:none] dark:border-slate-700 print:hidden">
-    <button type="button" role="tab" class="tab" id="tab-jadwal" aria-selected="true" tabindex="0">Ketersediaan</button>
+    <button type="button" role="tab" class="tab" id="tab-beranda" aria-selected="true" tabindex="0">Beranda</button>
+    <button type="button" role="tab" class="tab" id="tab-jadwal" aria-selected="false" tabindex="-1">Ketersediaan</button>
     <button type="button" role="tab" class="tab" id="tab-jurnal" aria-selected="false" tabindex="-1">Isi Jurnal</button>
     <button type="button" role="tab" class="tab" id="tab-pesan" aria-selected="false" tabindex="-1">Pesan Lab</button>
     <button type="button" role="tab" class="tab" id="tab-riwayat" aria-selected="false" tabindex="-1">Riwayat Jurnal</button>
   </div>
 
+  <!-- BERANDA -->
+  <section role="tabpanel" id="panel-beranda" aria-labelledby="tab-beranda">
+    <div class="card" id="br-status" aria-live="polite"><p class="hint">Memuat status laboratorium…</p></div>
+    <div class="card flex flex-wrap items-end gap-3">
+      <div class="field mr-auto">
+        <label class="label" for="br-bulan">Ringkasan bulan</label>
+        <input class="input" type="month" id="br-bulan">
+      </div>
+      <button type="button" class="btn" id="br-jurnal">Isi jurnal</button>
+      <button type="button" class="btn btn-ghost" id="br-pesan">Pesan lab</button>
+    </div>
+    <div id="br-out"><div class="card"><p class="hint">Memuat…</p></div></div>
+  </section>
+
   <!-- KETERSEDIAAN -->
-  <section role="tabpanel" id="panel-jadwal" aria-labelledby="tab-jadwal">
+  <section role="tabpanel" id="panel-jadwal" aria-labelledby="tab-jadwal" hidden>
     <div class="card flex flex-wrap items-end gap-3">
       <div class="field">
         <label class="label" for="av-date">Tanggal</label>

@@ -8,6 +8,7 @@ import { initAvailability } from './availability.js';
 import { initJurnal } from './jurnal.js';
 import { initPesan } from './pesan.js';
 import { initRiwayat } from './riwayat.js';
+import { initBeranda } from './beranda.js';
 
 function fillSelects(cfg) {
   const labOpts = cfg.labs.map((l) => `<option value="${esc(l)}">${esc(shortLab(l))}</option>`).join('');
@@ -54,6 +55,7 @@ async function init() {
   pairJam($('#p-mulai'), $('#p-selesai'));
   restoreSaved();
 
+  initBeranda();
   initAvailability();
   initJurnal();
   initPesan();

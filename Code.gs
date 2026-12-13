@@ -87,6 +87,7 @@ function doGet(e) {
       case 'availability': return out_({ ok: true, data: getAvailability_(p.date) });
       case 'week':         return out_({ ok: true, data: getWeek_(p.date) });
       case 'jurnal':       return out_({ ok: true, data: listJurnal_(p.from, p.to) });
+      case 'publik':       return out_({ ok: true, data: publicSummary_(p.bulan) });
       default:             return out_({ ok: false, error: 'Aksi tidak dikenal.' });
     }
   } catch (err) {
@@ -422,8 +423,20 @@ function readJurnal_() {
 }
 
 /** Ringkasan satu bulan: kepatuhan jurnal, jurnal belum diisi, pemakaian per lab, mapel, dan pengguna. */
-function adminSummary_(b) {
-  const m = /^(\d{4})-(\d{2})$/.exec(String(b.bulan || ''));
+function adminSummary_(b) { return buildSummary_(b.bulan); }
+
+/** Versi publik: hanya angka gabungan, tanpa rincian per guru dan tanpa daftar yang belum mengisi. */
+function publicSummary_(bulan) {
+  const s = buildSummary_(bulan);
+  return {
+    bulan: s.bulan, hariEfektif: s.hariEfektif, hariBerjalan: s.hariBerjalan,
+    sesiTerjadwal: s.sesiTerjadwal, sesiTerisi: s.sesiTerisi, totalJurnal: s.totalJurnal,
+    perLab: s.perLab, perMapel: s.perMapel, kendalaBulanIni: s.kendalaBulanIni, kendalaStatus: s.kendalaStatus
+  };
+}
+
+function buildSummary_(bulanStr) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(bulanStr || ''));
   if (!m) throw new Error('Format bulan harus yyyy-mm.');
   const y = +m[1], mo = +m[2] - 1;
   const now = new Date();
@@ -510,7 +523,12 @@ function adminSummary_(b) {
     perMapel: group('mapel'),
     perPengguna: group('nama'),
     kendalaBulanIni: jb.filter(function (j) { return j.kondisi === 'Ada kendala'; }).length,
-    kendalaTerbuka: jurnal.filter(function (j) { return j.status === 'Baru' || j.status === 'Diproses'; }).length
+    kendalaTerbuka: jurnal.filter(function (j) { return j.status === 'Baru' || j.status === 'Diproses'; }).length,
+    kendalaStatus: {
+      baru: jurnal.filter(function (j) { return j.status === 'Baru'; }).length,
+      diproses: jurnal.filter(function (j) { return j.status === 'Diproses'; }).length,
+      selesaiBulanIni: jb.filter(function (j) { return j.status === 'Selesai'; }).length
+    }
   };
 }
 

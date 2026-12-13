@@ -1,29 +1,9 @@
 // Tab Ringkasan dan Jurnal Belum Diisi (keduanya dari satu data ringkasan bulanan).
 import { $, $$, esc, shortLab, shortDate, longDate, monthLabel, todayStr, toast } from '../utils.js';
 import { adminCall } from './session.js';
+import { pct, bar, tile, groupTable } from '../widgets.js';
 
 let data = null;
-
-const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
-const bar = (p) => `<div class="mt-2 h-2 rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true">
-  <div class="h-2 rounded-full bg-brand-600 dark:bg-brand-400" style="width:${Math.min(100, p || 0)}%"></div></div>`;
-
-function tile(label, value, sub, extra = '') {
-  return `<div class="card mb-0">
-    <p class="text-sm text-slate-500 dark:text-slate-400">${label}</p>
-    <p class="mt-1 text-3xl font-bold tabular-nums">${value}</p>
-    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">${sub}</p>${extra}</div>`;
-}
-
-function groupTable(title, rows, colName) {
-  if (!rows.length) return `<div class="card mb-0"><h3 class="mb-2 font-bold">${title}</h3><p class="hint">Belum ada jurnal.</p></div>`;
-  const max = Math.max(...rows.map((r) => r.jam));
-  const tr = rows.map((r) => `<tr><td>${esc(r.nama)}</td><td class="text-right tabular-nums">${r.sesi}</td>
-    <td class="w-2/5"><div class="flex items-center gap-2"><span class="w-8 text-right tabular-nums">${r.jam}</span>
-    <div class="h-2 flex-1 rounded-full bg-slate-200 dark:bg-slate-700" aria-hidden="true"><div class="h-2 rounded-full bg-brand-600 dark:bg-brand-400" style="width:${(r.jam / max) * 100}%"></div></div></div></td></tr>`).join('');
-  return `<div class="card mb-0 overflow-x-auto"><h3 class="mb-2 font-bold">${title}</h3>
-    <table class="tbl"><thead><tr><th scope="col">${colName}</th><th scope="col" class="text-right">Sesi</th><th scope="col">Jam pelajaran</th></tr></thead><tbody>${tr}</tbody></table></div>`;
-}
 
 function renderRingkasan(s) {
   const k = pct(s.sesiTerisi, s.sesiTerjadwal);
@@ -38,7 +18,7 @@ function renderRingkasan(s) {
     return tile(`Pemakaian ${esc(shortLab(l.lab))}`, p === null ? '–' : `${p}%`,
       `${l.jamTerpakai} dari ${l.jamTersedia} jam pelajaran · ${l.sesi} sesi`, p === null ? '' : bar(p));
   }).join('');
-  return `<div class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">${tiles}</div>
+  return `<div class="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">${tiles}</div>
     <div class="mb-4 grid gap-4 sm:grid-cols-2">${labs}</div>
     <p class="hint mb-4">Pemakaian dihitung dari jurnal yang masuk, dibanding 9 jam pelajaran × hari efektif yang sudah berjalan per lab. Jam yang sama di lab yang sama dihitung sekali.</p>
     <div class="grid gap-4 lg:grid-cols-2">${groupTable('Per mapel / keperluan', s.perMapel, 'Mapel')}${groupTable('Per pengguna', s.perPengguna, 'Nama')}</div>`;
