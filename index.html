@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jurnal Laboratorium Komputer · MTs An-Nawawi 01 Berjan</title>
+<meta name="color-scheme" content="light dark">
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --ink: #1c2433; --muted: #5d6779; --line: #dde2ea;
+    --accent: #1f5fbf; --accent-ink: #ffffff; --ok: #1d7a46; --ok-bg: #e5f4ea;
+    --busy: #8a4b00; --busy-bg: #fdf0dc; --book: #5b3db8; --book-bg: #efeafc;
+    --bad: #b3261e; --bad-bg: #fde8e6; --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161d; --card: #1b212b; --ink: #e6e9ef; --muted: #9aa4b5; --line: #2c3442;
+      --accent: #6fa3ff; --accent-ink: #0d1420; --ok: #6fd39a; --ok-bg: #173226;
+      --busy: #ffc27a; --busy-bg: #3a2a14; --book: #b9a5ff; --book-bg: #2a2142;
+      --bad: #ff8a80; --bad-bg: #3d1c1a;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--accent); color: var(--accent-ink); padding: 14px 16px; }
+  header h1 { margin: 0; font-size: 1.15rem; }
+  header p { margin: 2px 0 0; font-size: .9rem; opacity: .9; }
+  main { max-width: 980px; margin: 0 auto; padding: 12px 12px 48px; }
+
+  /* Tabs */
+  .tablist { display: flex; overflow-x: auto; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; scrollbar-width: none; }
+  .tablist [role="tab"] {
+    flex: none; position: relative; background: none; border: 0; padding: 10px 14px; font: inherit;
+    color: var(--muted); cursor: pointer;
+  }
+  .tablist [role="tab"][aria-selected="true"] { color: var(--accent); }
+  .tablist [role="tab"][aria-selected="true"]::after {
+    content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--accent);
+  }
+  .tablist [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin-bottom: 14px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+  .muted { color: var(--muted); font-size: .9rem; }
+
+  /* Form */
+  form .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  label, legend { font-weight: 600; font-size: .92rem; }
+  input, select, textarea {
+    font: inherit; font-size: 16px; color: var(--ink); background: var(--card);
+    border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  :is(input, select, textarea):user-invalid { border-color: var(--bad); }
+  .error-msg { display: none; color: var(--bad); font-size: .85rem; }
+  .field:has(:user-invalid) .error-msg { display: block; }
+  fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 0; }
+  fieldset label { font-weight: 400; margin-right: 16px; display: inline-flex; gap: 6px; align-items: center; }
+  fieldset input { width: auto; }
+  .req::after { content: " *"; color: var(--bad); }
+
+  button.btn {
+    font: inherit; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink);
+    padding: 9px 16px; border-radius: 8px; cursor: pointer;
+  }
+  button.btn.ghost { background: transparent; color: var(--accent); }
+  button.btn.small { padding: 4px 10px; font-size: .85rem; }
+  button.btn:disabled { opacity: .55; cursor: progress; }
+  button.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Ketersediaan */
+  .seg { display: inline-flex; border: 1px solid var(--accent); border-radius: 8px; overflow: hidden; }
+  .seg button { font: inherit; border: 0; background: transparent; color: var(--accent); padding: 8px 14px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .daytitle { font-weight: 700; margin: 4px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+  td.jam { white-space: nowrap; width: 1%; }
+  td.jam small { display: block; color: var(--muted); }
+  tr.istirahat td { text-align: center; color: var(--muted); font-style: italic; background: color-mix(in srgb, var(--line) 35%, var(--card)); }
+  .slot { border-radius: 6px; padding: 6px 8px; }
+  .slot.free { background: var(--ok-bg); color: var(--ok); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .slot.busy { background: var(--busy-bg); color: var(--busy); }
+  .slot.book { background: var(--book-bg); color: var(--book); }
+  .slot b { color: var(--ink); }
+  .tag { display: inline-block; font-size: .75rem; border: 1px solid currentColor; border-radius: 99px; padding: 0 7px; margin-top: 3px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: .85rem; }
+  .legend span { padding: 2px 8px; border-radius: 6px; }
+  .wk td { text-align: center; padding: 4px; }
+  .chip { display: inline-block; min-width: 2.6em; border-radius: 5px; padding: 1px 4px; margin: 1px; font-size: .78rem; font-weight: 600; }
+  .chip.free { background: var(--ok-bg); color: var(--ok); }
+  .chip.busy { background: var(--busy-bg); color: var(--busy); }
+  .chip.book { background: var(--book-bg); color: var(--book); }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 560px) {
+    main { padding-inline: 8px; }
+    .card { padding: 10px; }
+    th, td { padding: 4px; font-size: .85rem; }
+    .slot { padding: 4px 6px; }
+    .slot.free { flex-direction: column; align-items: flex-start; }
+    .slot .tag { font-size: .7rem; }
+  }
+
+  .notice { padding: 10px 12px; border-radius: 8px; background: var(--busy-bg); color: var(--busy); margin-bottom: 12px; }
+  #toast {
+    position: fixed; left: 50%; bottom: 16px; translate: -50% 0; max-width: min(92vw, 520px);
+    padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--bg);
+    box-shadow: 0 6px 20px rgb(0 0 0 / .25); opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #toast.show { opacity: 1; }
+  #toast.err { background: var(--bad); color: #fff; }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
+    width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
+    border: 0 !important; white-space: nowrap !important;
+  }
+  details summary { cursor: pointer; font-weight: 600; }
+  .print-only { display: none; }
+
+  @media print {
+    header, .tablist, .no-print, #toast { display: none !important; }
+    body { background: #fff; color: #000; font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    .card { border: 0; padding: 0; }
+    [role="tabpanel"]:not(#panel-riwayat) { display: none !important; }
+    #panel-riwayat { display: block !important; }
+    .print-only { display: block; text-align: center; margin-bottom: 10px; }
+    th, td { border-color: #000; }
+    th { background: #eee; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Jurnal Penggunaan Laboratorium Komputer</h1>
+  <p>MTs An-Nawawi 01 Berjan · cek jadwal, pesan lab, dan isi jurnal</p>
+</header>
+
+<main>
+  <div id="setup-notice" class="notice" hidden>
+    Aplikasi belum terhubung ke Google Sheets. Isi <code>API_URL</code> di bagian atas skrip <code>index.html</code>.
+  </div>
+
+  <div class="tablist" role="tablist" aria-label="Menu aplikasi">
+    <button type="button" role="tab" id="tab-jadwal" aria-selected="true" tabindex="0">Ketersediaan</button>
+    <button type="button" role="tab" id="tab-jurnal" aria-selected="false" tabindex="-1">Isi Jurnal</button>
+    <button type="button" role="tab" id="tab-pesan" aria-selected="false" tabindex="-1">Pesan Lab</button>
+    <button type="button" role="tab" id="tab-riwayat" aria-selected="false" tabindex="-1">Riwayat Jurnal</button>
+  </div>
+
+  <!-- KETERSEDIAAN -->
+  <section role="tabpanel" id="panel-jadwal" aria-labelledby="tab-jadwal">
+    <div class="card">
+      <div class="row">
+        <div class="field">
+          <label for="av-date">Tanggal</label>
+          <input type="date" id="av-date">
+        </div>
+        <div class="seg" role="group" aria-label="Tampilan">
+          <button type="button" id="view-day" aria-pressed="true">Hari</button>
+          <button type="button" id="view-week" aria-pressed="false">Pekan</button>
+        </div>
+        <button type="button" class="btn ghost" id="av-refresh">Muat ulang</button>
+      </div>
+    </div>
+    <div class="card" id="av-out" aria-live="polite"><p class="muted">Memuat…</p></div>
+  </section>
+
+  <!-- JURNAL -->
+  <section role="tabpanel" id="panel-jurnal" aria-labelledby="tab-jurnal" hidden>
+    <div class="card">
+      <h2>Isi Jurnal Penggunaan</h2>
+      <p class="muted">Isi setiap selesai memakai laboratorium. Bila jam yang dipilih ada di jadwal, kelas, mapel, dan nama terisi otomatis.</p>
+      <form id="f-jurnal" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="j-tanggal" class="req">Tanggal</label>
+            <input type="date" id="j-tanggal" name="tanggal" required data-error="e-j-tanggal">
+            <span class="error-msg" id="e-j-tanggal">Pilih tanggal.</span>
+          </div>
+          <div class="field">
+            <label for="j-lab" class="req">Laboratorium</label>
+            <select id="j-lab" name="lab" required data-error="e-j-lab"></select>
+            <span class="error-msg" id="e-j-lab">Pilih laboratorium.</span>
+          </div>
+          <div class="field">
+            <label for="j-mulai" class="req">Jam ke (mulai)</label>
+            <select id="j-mulai" name="jamMulai" required></select>
+          </div>
+          <div class="field">
+            <label for="j-selesai" class="req">Jam ke (selesai)</label>
+            <select id="j-selesai" name="jamSelesai" required></select>
+          </div>
+          <div class="field">
+            <label for="j-nama" class="req">Nama pengguna</label>
+            <input id="j-nama" name="nama" list="dl-nama" required autocomplete="name" data-error="e-j-nama">
+            <span class="error-msg" id="e-j-nama">Nama wajib diisi.</span>
+          </div>
+          <div class="field">
+            <label for="j-jabatan">Status</label>
+            <select id="j-jabatan" name="jabatan">
+              <option>Guru</option><option>Karyawan</option><option>Lainnya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="j-kelas">Kelas</label>
+            <input id="j-kelas" name="kelas" list="dl-kelas" placeholder="mis. IX D (kosongkan bila bukan kelas)">
+          </div>
+          <div class="field">
+            <label for="j-mapel">Mapel / keperluan</label>
+            <input id="j-mapel" name="mapel" placeholder="mis. Informatika, Rapat, ANBK">
+          </div>
+          <div class="field full">
+            <label for="j-kegiatan" class="req">Kegiatan / materi</label>
+            <textarea id="j-kegiatan" name="kegiatan" required data-error="e-j-kegiatan"></textarea>
+            <span class="error-msg" id="e-j-kegiatan">Tulis kegiatan atau materi.</span>
+          </div>
+          <div class="field">
+            <label for="j-jumlah">Jumlah pengguna</label>
+            <input type="number" id="j-jumlah" name="jumlah" min="0" max="200" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="j-pc">Jumlah PC dipakai</label>
+            <input type="number" id="j-pc" name="pc" min="0" max="80" inputmode="numeric">
+          </div>
+          <fieldset class="field full">
+            <legend>Kondisi perangkat</legend>
+            <label><input type="radio" name="kondisi" value="Baik" checked> Baik</label>
+            <label><input type="radio" name="kondisi" value="Ada kendala"> Ada kendala</label>
+          </fieldset>
+          <div class="field full" id="j-kendala-wrap" hidden>
+            <label for="j-kendala" class="req">Uraian kendala</label>
+            <textarea id="j-kendala" name="kendala" placeholder="mis. PC nomor 12 dan 15 tidak menyala" data-error="e-j-kendala"></textarea>
+            <span class="error-msg" id="e-j-kendala">Jelaskan kendalanya.</span>
+          </div>
+          <div class="field">
+            <label for="j-kode" class="req">Kode akses</label>
+            <input type="password" id="j-kode" name="kode" required autocomplete="off" data-error="e-j-kode">
+            <span class="error-msg" id="e-j-kode">Masukkan kode akses dari Kepala Lab.</span>
+          </div>
+        </div>
+        <p class="row" style="margin-top:14px">
+          <button class="btn" type="submit">Simpan jurnal</button>
+          <label style="font-weight:400"><input type="checkbox" id="j-ingat" style="width:auto"> Ingat nama &amp; kode di perangkat ini</label>
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <!-- PEMESANAN -->
+  <section role="tabpanel" id="panel-pesan" aria-labelledby="tab-pesan" hidden>
+    <div class="card">
+      <h2>Pesan Laboratorium</h2>
+      <p class="muted">Untuk pemakaian di luar jadwal tetap. Sistem menolak jam yang sudah terpakai.</p>
+      <form id="f-pesan" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="p-tanggal" class="req">Tanggal</label>
+            <input type="date" id="p-tanggal" name="tanggal" required data-error="e-p-tanggal">
+            <span class="error-msg" id="e-p-tanggal">Pilih tanggal.</span>
+          </div>
+          <div class="field">
+            <label for="p-lab" class="req">Laboratorium</label>
+            <select id="p-lab" name="lab" required></select>
+          </div>
+          <div class="field">
+            <label for="p-mulai" class="req">Jam ke (mulai)</label>
+            <select id="p-mulai" name="jamMulai" required></select>
+          </div>
+          <div class="field">
+            <label for="p-selesai" class="req">Jam ke (selesai)</label>
+            <select id="p-selesai" name="jamSelesai" required></select>
+          </div>
+          <div class="field">
+            <label for="p-nama" class="req">Nama pemesan</label>
+            <input id="p-nama" name="nama" list="dl-nama" required autocomplete="name" data-error="e-p-nama">
+            <span class="error-msg" id="e-p-nama">Nama wajib diisi.</span>
+          </div>
+          <div class="field">
+            <label for="p-kelas">Kelas</label>
+            <input id="p-kelas" name="kelas" list="dl-kelas">
+          </div>
+          <div class="field full">
+            <label for="p-keperluan" class="req">Keperluan</label>
+            <input id="p-keperluan" name="keperluan" required data-error="e-p-keperluan" placeholder="mis. Ulangan harian Bahasa Inggris">
+            <span class="error-msg" id="e-p-keperluan">Tulis keperluannya.</span>
+          </div>
+          <div class="field">
+            <label for="p-kode" class="req">Kode akses</label>
+            <input type="password" id="p-kode" name="kode" required autocomplete="off" data-error="e-p-kode">
+            <span class="error-msg" id="e-p-kode">Masukkan kode akses.</span>
+          </div>
+        </div>
+        <p style="margin-top:14px"><button class="btn" type="submit">Kirim pemesanan</button></p>
+      </form>
+      <p id="p-hasil" class="slot book" hidden></p>
+    </div>
+    <div class="card">
+      <details>
+        <summary>Batalkan pemesanan</summary>
+        <form id="f-batal" novalidate style="margin-top:10px">
+          <div class="grid">
+            <div class="field">
+              <label for="b-id" class="req">ID pemesanan</label>
+              <input id="b-id" name="id" required placeholder="P2612…" data-error="e-b-id">
+              <span class="error-msg" id="e-b-id">Isi ID pemesanan.</span>
+            </div>
+            <div class="field">
+              <label for="b-nama" class="req">Nama pemesan</label>
+              <input id="b-nama" name="nama" required data-error="e-b-nama">
+              <span class="error-msg" id="e-b-nama">Isi nama pemesan.</span>
+            </div>
+            <div class="field">
+              <label for="b-kode" class="req">Kode akses</label>
+              <input type="password" id="b-kode" name="kode" required autocomplete="off">
+            </div>
+          </div>
+          <p style="margin-top:12px"><button class="btn ghost" type="submit">Batalkan</button></p>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <!-- RIWAYAT -->
+  <section role="tabpanel" id="panel-riwayat" aria-labelledby="tab-riwayat" hidden>
+    <div class="card">
+      <div class="print-only">
+        <strong>JURNAL PENGGUNAAN LABORATORIUM KOMPUTER</strong><br>
+        MTs An-Nawawi 01 Berjan<br>
+        <span id="print-range"></span>
+      </div>
+      <div class="row no-print">
+        <div class="field"><label for="r-from">Dari</label><input type="date" id="r-from"></div>
+        <div class="field"><label for="r-to">Sampai</label><input type="date" id="r-to"></div>
+        <div class="field">
+          <label for="r-lab">Laboratorium</label>
+          <select id="r-lab"><option value="">Semua</option></select>
+        </div>
+        <button type="button" class="btn" id="r-load">Tampilkan</button>
+        <button type="button" class="btn ghost" id="r-print">Cetak</button>
+      </div>
+      <div id="r-out" class="scroll" style="margin-top:12px"><p class="muted">Pilih rentang tanggal lalu tekan Tampilkan.</p></div>
+    </div>
+  </section>
+
+  <datalist id="dl-nama"></datalist>
+  <datalist id="dl-kelas"></datalist>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============ PENGATURAN ============ */
+// Tempel URL Web App dari Apps Script (berakhiran /exec) di sini:
+const API_URL = 'https://script.google.com/macros/s/AKfycbwD4C9LfMeqnV-Pv1e4rdL1QJJDROqqv0nBJfwUQVYAaDQmpQ0RSPLz_5-CkzKlVTPO/exec';
+/* ==================================== */
+
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI = ['Ahad','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const $ = (s, el = document) => el.querySelector(s);
+const shortLab = (l) => String(l).replace('Laboratorium Komputer', 'Lab Kom');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const connected = /^https:\/\/script\.google\.com\//.test(API_URL);
+
+let CFG = null;
+const avCache = new Map();
+
+/* ---------- Tanggal (selalu WIB) ---------- */
+const todayStr = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+function parts(s) { const [y, m, d] = s.split('-').map(Number); return { y, m, d }; }
+function hariOf(s) { const { y, m, d } = parts(s); return HARI[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; }
+function longDate(s) { const { y, m, d } = parts(s); return `${hariOf(s)}, ${d} ${BULAN[m - 1]} ${y}`; }
+function shortDate(s) { const { m, d } = parts(s); return `${hariOf(s)} ${d}/${m}`; }
+
+/* ---------- Penyimpanan lokal (boleh gagal) ---------- */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+
+/* ---------- API ---------- */
+async function apiGet(params) {
+  const url = API_URL + '?' + new URLSearchParams(params);
+  const res = await fetch(url);
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Gagal memuat data.');
+  return j.data;
+}
+async function apiPost(body) {
+  // Tanpa header Content-Type agar tidak memicu preflight CORS (Apps Script tidak mendukungnya).
+  const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Gagal menyimpan.');
+  return j.data;
+}
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg, isErr = false) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.toggle('err', isErr);
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), isErr ? 7000 : 4000);
+}
+
+/* ---------- Tabs ---------- */
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(tab, focus = false) {
+  for (const t of tabs) {
+    const on = t === tab;
+    t.setAttribute('aria-selected', on);
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.id.replace('tab-', 'panel-')).hidden = !on;
+  }
+  if (focus) tab.focus();
+  tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t));
+  t.addEventListener('keydown', (e) => {
+    let n = null;
+    if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+    if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+    if (e.key === 'Home') n = tabs[0];
+    if (e.key === 'End') n = tabs[tabs.length - 1];
+    if (n) { e.preventDefault(); selectTab(n, true); }
+  });
+});
+
+/* ---------- Isi pilihan ---------- */
+function fillSelects() {
+  const labOpts = CFG.labs.map((l) => `<option value="${esc(l)}">${esc(shortLab(l))}</option>`).join('');
+  ['#j-lab', '#p-lab'].forEach((s) => $(s).innerHTML = labOpts);
+  $('#r-lab').insertAdjacentHTML('beforeend', labOpts);
+  const jamOpts = CFG.jam.map((j) => `<option value="${j.ke}">${j.ke} (${j.mulai}–${j.selesai})</option>`).join('');
+  ['#j-mulai', '#j-selesai', '#p-mulai', '#p-selesai'].forEach((s) => $(s).innerHTML = jamOpts);
+  $('#dl-nama').innerHTML = CFG.nama.map((n) => `<option value="${esc(n)}">`).join('');
+  $('#dl-kelas').innerHTML = CFG.kelas.map((n) => `<option value="${esc(n)}">`).join('');
+}
+// Jam selesai tidak boleh sebelum jam mulai
+function pairJam(a, b) {
+  a.addEventListener('change', () => { if (+b.value < +a.value) b.value = a.value; });
+  b.addEventListener('change', () => { if (+b.value < +a.value) a.value = b.value; });
+}
+
+/* ---------- Ketersediaan ---------- */
+let view = 'day';
+async function getAv(date, force = false) {
+  if (!force && avCache.has(date)) return avCache.get(date);
+  const d = await apiGet({ action: 'availability', date });
+  avCache.set(date, d);
+  return d;
+}
+function itemAt(av, lab, ke) { return av.terpakai.find((it) => it.lab === lab && it.mulai <= ke && ke <= it.selesai); }
+function jurnalAt(av, lab, ke) { return av.jurnal.some((it) => it.lab === lab && it.mulai <= ke && ke <= it.selesai); }
+
+function renderDay(av) {
+  if (av.libur) return `<p class="daytitle">${esc(longDate(av.tanggal))}</p><p>Hari libur, laboratorium tidak dijadwalkan.</p>`;
+  const head = CFG.labs.map((l) => `<th scope="col">${esc(shortLab(l))}</th>`).join('');
+  let rows = '';
+  for (const j of CFG.jam) {
+    rows += `<tr><td class="jam">Jam ke-${j.ke}<small>${j.mulai}–${j.selesai}</small></td>`;
+    for (const lab of CFG.labs) {
+      const it = itemAt(av, lab, j.ke);
+      const done = jurnalAt(av, lab, j.ke) ? '<span class="tag">✔ jurnal terisi</span>' : '';
+      if (it) {
+        const cls = it.sumber === 'Pemesanan' ? 'book' : 'busy';
+        rows += `<td><div class="slot ${cls}"><b>${esc(it.kelas || '-')}</b> · ${esc(it.mapel || '')}<br>${esc(it.nama || '')}<br><span class="tag">${esc(it.sumber)}${it.id ? ' · ' + esc(it.id) : ''}</span> ${done}</div></td>`;
+      } else {
+        const btn = av.tanggal >= todayStr()
+          ? `<button type="button" class="btn small ghost" data-book="${esc(lab)}|${j.ke}">Pesan</button>` : '';
+        rows += `<td><div class="slot free"><span>Kosong ${done}</span>${btn}</div></td>`;
+      }
+    }
+    rows += '</tr>';
+    if (j.ke === CFG.istirahat.setelahJam) {
+      rows += `<tr class="istirahat"><td colspan="${CFG.labs.length + 1}">Istirahat ${CFG.istirahat.mulai}–${CFG.istirahat.selesai}</td></tr>`;
+    }
+  }
+  return `<p class="daytitle">${esc(longDate(av.tanggal))}</p>
+    <div class="scroll"><table><thead><tr><th scope="col">Jam</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="legend"><span class="slot free">Kosong</span><span class="slot busy">Jadwal tetap</span><span class="slot book">Pemesanan</span></div>`;
+}
+
+function renderWeek(days) {
+  const head = days.map((d) => `<th scope="col">${esc(shortDate(d.tanggal))}</th>`).join('');
+  let rows = '';
+  for (const j of CFG.jam) {
+    rows += `<tr><td class="jam">Jam ke-${j.ke}<small>${j.mulai}</small></td>`;
+    for (const d of days) {
+      rows += '<td>' + CFG.labs.map((lab, i) => {
+        const it = itemAt(d, lab, j.ke);
+        const cls = !it ? 'free' : it.sumber === 'Pemesanan' ? 'book' : 'busy';
+        const title = it ? `${lab}: ${it.kelas} ${it.mapel} – ${it.nama}` : `${lab}: kosong`;
+        return `<span class="chip ${cls}" title="${esc(title)}">L${i + 1}</span>`;
+      }).join('') + '</td>';
+    }
+    rows += '</tr>';
+    if (j.ke === CFG.istirahat.setelahJam) rows += `<tr class="istirahat"><td colspan="${days.length + 1}">Istirahat</td></tr>`;
+  }
+  return `<p class="muted">L1 = Lab Kom 1, L2 = Lab Kom 2. Arahkan kursor (atau buka tampilan Hari) untuk detail.</p>
+    <div class="scroll"><table class="wk"><thead><tr><th scope="col">Jam</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="legend"><span class="chip free">Kosong</span><span class="chip busy">Jadwal tetap</span><span class="chip book">Pemesanan</span></div>`;
+}
+
+async function loadAv(force = false) {
+  const out = $('#av-out');
+  const date = $('#av-date').value || todayStr();
+  out.innerHTML = '<p class="muted">Memuat…</p>';
+  try {
+    if (view === 'day') {
+      out.innerHTML = renderDay(await getAv(date, force));
+    } else {
+      const days = await apiGet({ action: 'week', date });
+      days.forEach((d) => avCache.set(d.tanggal, d));
+      out.innerHTML = renderWeek(days);
+    }
+  } catch (err) {
+    out.innerHTML = `<p style="color:var(--bad)">${esc(err.message)}</p>`;
+  }
+}
+
+/* ---------- Jurnal: isi otomatis dari jadwal ---------- */
+async function autofillJurnal() {
+  const date = $('#j-tanggal').value, lab = $('#j-lab').value, ke = +$('#j-mulai').value;
+  if (!date || !lab || !ke) return;
+  try {
+    const av = await getAv(date);
+    const it = itemAt(av, lab, ke);
+    if (!it) return;
+    $('#j-selesai').value = it.selesai;
+    if (!$('#j-kelas').value) $('#j-kelas').value = it.kelas || '';
+    if (!$('#j-mapel').value) $('#j-mapel').value = it.mapel || '';
+    if (!$('#j-nama').value) $('#j-nama').value = it.nama || '';
+  } catch { /* abaikan, isi manual saja */ }
+}
+
+/* ---------- Validasi & ARIA ---------- */
+const linkError = (el, shown) => {
+  const id = el.dataset.error; if (!id) return;
+  const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((x) => x && x !== id);
+  if (shown) ids.push(id);
+  if (ids.length) el.setAttribute('aria-describedby', ids.join(' ')); else el.removeAttribute('aria-describedby');
+};
+const syncAria = (el) => {
+  if (!el.matches?.('input, select, textarea')) return;
+  const bad = el.matches(':user-invalid');
+  el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+  linkError(el, bad);
+};
+document.querySelectorAll('input, select, textarea').forEach(syncAria);
+['blur', 'change', 'invalid'].forEach((ev) => document.addEventListener(ev, (e) => syncAria(e.target), true));
+document.addEventListener('input', (e) => { if (e.target.hasAttribute?.('aria-invalid')) syncAria(e.target); });
+
+function formData(form) { return Object.fromEntries(new FormData(form).entries()); }
+async function submitForm(form, action, after) {
+  if (!form.checkValidity()) { form.reportValidity(); form.querySelector(':invalid')?.focus(); return; }
+  if (!connected) { toast('Belum terhubung ke Google Sheets (API_URL kosong).', true); return; }
+  const btn = form.querySelector('[type="submit"]');
+  btn.disabled = true;
+  try {
+    const data = await apiPost({ action, ...formData(form) });
+    await after(data);
+  } catch (err) {
+    toast(err.message || 'Terjadi kesalahan. Periksa koneksi lalu coba lagi.', true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------- Riwayat ---------- */
+let lastRows = [];
+async function loadRiwayat() {
+  const out = $('#r-out');
+  const from = $('#r-from').value, to = $('#r-to').value, lab = $('#r-lab').value;
+  out.innerHTML = '<p class="muted">Memuat…</p>';
+  try {
+    lastRows = (await apiGet({ action: 'jurnal', from, to })).filter((r) => !lab || r.Lab === lab);
+    $('#print-range').textContent = `Periode ${from ? longDate(from) : '…'} s.d. ${to ? longDate(to) : '…'}${lab ? ' · ' + lab : ''}`;
+    if (!lastRows.length) { out.innerHTML = '<p class="muted">Belum ada jurnal pada rentang ini.</p>'; return; }
+    const tr = lastRows.map((r, i) => {
+      const jam = r['Jam Mulai'] === r['Jam Selesai'] ? r['Jam Mulai'] : `${r['Jam Mulai']}–${r['Jam Selesai']}`;
+      const kond = r.Kondisi === 'Ada kendala' ? `<span style="color:var(--bad)">Ada kendala</span>: ${esc(r.Kendala)}` : 'Baik';
+      return `<tr><td>${i + 1}</td><td>${esc(shortDate(r.Tanggal))}</td><td>${esc(shortLab(r.Lab))}</td>
+        <td>${esc(jam)}</td><td>${esc(r.Kelas)}</td><td>${esc(r['Mapel/Keperluan'])}</td><td>${esc(r.Kegiatan)}</td>
+        <td>${esc(r.Nama)}</td><td>${esc(r['Jumlah Pengguna'])}</td><td>${kond}</td></tr>`;
+    }).join('');
+    out.innerHTML = `<table><thead><tr><th>No</th><th>Tanggal</th><th>Lab</th><th>Jam ke</th><th>Kelas</th><th>Mapel</th>
+      <th>Kegiatan</th><th>Pengguna</th><th>Jml</th><th>Kondisi</th></tr></thead><tbody>${tr}</tbody></table>`;
+  } catch (err) {
+    out.innerHTML = `<p style="color:var(--bad)">${esc(err.message)}</p>`;
+  }
+}
+
+/* ---------- Mulai ---------- */
+async function init() {
+  const today = todayStr();
+  ['#av-date', '#j-tanggal', '#p-tanggal', '#r-to'].forEach((s) => $(s).value = today);
+  $('#p-tanggal').min = today;
+  const { y, m } = parts(today);
+  $('#r-from').value = `${y}-${String(m).padStart(2, '0')}-01`;
+
+  if (!connected) { $('#setup-notice').hidden = false; $('#av-out').innerHTML = '<p class="muted">Belum terhubung.</p>'; return; }
+
+  try { CFG = await apiGet({ action: 'config' }); }
+  catch (err) { $('#av-out').innerHTML = `<p style="color:var(--bad)">Gagal memuat pengaturan: ${esc(err.message)}</p>`; return; }
+
+  fillSelects();
+  pairJam($('#j-mulai'), $('#j-selesai'));
+  pairJam($('#p-mulai'), $('#p-selesai'));
+
+  // Ingat nama & kode
+  const savedNama = store.get('jl_nama'), savedKode = store.get('jl_kode');
+  if (savedNama || savedKode) {
+    $('#j-ingat').checked = true;
+    ['#j-nama', '#p-nama', '#b-nama'].forEach((s) => $(s).value = savedNama || '');
+    ['#j-kode', '#p-kode', '#b-kode'].forEach((s) => $(s).value = savedKode || '');
+  }
+
+  // Ketersediaan
+  $('#av-date').addEventListener('change', () => loadAv());
+  $('#av-refresh').addEventListener('click', () => { avCache.clear(); loadAv(true); });
+  for (const [id, v] of [['#view-day', 'day'], ['#view-week', 'week']]) {
+    $(id).addEventListener('click', () => {
+      view = v;
+      $('#view-day').setAttribute('aria-pressed', v === 'day');
+      $('#view-week').setAttribute('aria-pressed', v === 'week');
+      loadAv();
+    });
+  }
+  $('#av-out').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-book]'); if (!b) return;
+    const [lab, ke] = b.dataset.book.split('|');
+    $('#p-tanggal').value = $('#av-date').value;
+    $('#p-lab').value = lab; $('#p-mulai').value = ke; $('#p-selesai').value = ke;
+    selectTab($('#tab-pesan'));
+    $('#p-nama').focus();
+  });
+
+  // Jurnal
+  ['#j-tanggal', '#j-lab', '#j-mulai'].forEach((s) => $(s).addEventListener('change', autofillJurnal));
+  document.querySelectorAll('input[name="kondisi"]').forEach((r) => r.addEventListener('change', () => {
+    const on = $('input[name="kondisi"]:checked').value === 'Ada kendala';
+    $('#j-kendala-wrap').hidden = !on;
+    $('#j-kendala').required = on;
+  }));
+  $('#f-jurnal').addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitForm(e.target, 'addJurnal', async () => {
+      if ($('#j-ingat').checked) { store.set('jl_nama', $('#j-nama').value); store.set('jl_kode', $('#j-kode').value); }
+      else { store.del('jl_nama'); store.del('jl_kode'); }
+      const keep = { tanggal: $('#j-tanggal').value, lab: $('#j-lab').value, nama: $('#j-nama').value, kode: $('#j-kode').value };
+      e.target.reset();
+      Object.entries(keep).forEach(([k, v]) => e.target.elements[k].value = v);
+      $('#j-kendala-wrap').hidden = true; $('#j-kendala').required = false;
+      avCache.delete(keep.tanggal);
+      toast('Jurnal tersimpan. Terima kasih.');
+    });
+  });
+
+  // Pemesanan
+  $('#f-pesan').addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitForm(e.target, 'addPesan', async (d) => {
+      avCache.delete($('#p-tanggal').value);
+      toast('Pemesanan tercatat.');
+      const h = $('#p-hasil');
+      h.textContent = `Pemesanan tercatat. ID: ${d.id}. Catat ID ini bila nanti perlu membatalkan.`;
+      h.hidden = false;
+      $('#p-keperluan').value = '';
+      loadAv(true);
+    });
+  });
+  $('#f-batal').addEventListener('submit', (e) => {
+    e.preventDefault();
+    submitForm(e.target, 'batalPesan', async () => {
+      avCache.clear();
+      toast('Pemesanan dibatalkan.');
+      $('#b-id').value = '';
+      loadAv(true);
+    });
+  });
+
+  // Riwayat
+  $('#r-load').addEventListener('click', loadRiwayat);
+  $('#r-print').addEventListener('click', async () => { if (!lastRows.length) await loadRiwayat(); window.print(); });
+
+  loadAv();
+}
+init();
+</script>
+</body>
+</html>
