@@ -18,6 +18,17 @@ async function autofill() {
   } catch { /* isi manual saja */ }
 }
 
+// Pemakai terakhir di lab itu pada hari itu diingatkan tugas penutupan (SOP Setelah Penggunaan no. 3).
+async function cekTerakhir() {
+  const date = $('#j-tanggal').value, lab = $('#j-lab').value, selesai = +$('#j-selesai').value;
+  const el = $('#j-terakhir');
+  if (!date || !lab || !selesai) { el.hidden = true; return; }
+  try {
+    const av = await getAv(date);
+    el.hidden = av.terpakai.some((it) => it.lab === lab && it.mulai > selesai);
+  } catch { el.hidden = true; }
+}
+
 function toggleKendala() {
   const on = $('input[name="kondisi"]:checked').value === 'Ada kendala';
   $('#j-kendala-wrap').hidden = !on;
@@ -25,7 +36,9 @@ function toggleKendala() {
 }
 
 export function initJurnal() {
-  ['#j-tanggal', '#j-lab', '#j-mulai'].forEach((s) => $(s).addEventListener('change', autofill));
+  ['#j-tanggal', '#j-lab', '#j-mulai'].forEach((s) => $(s).addEventListener('change', async () => { await autofill(); cekTerakhir(); }));
+  $('#j-selesai').addEventListener('change', cekTerakhir);
+  cekTerakhir();
   $$('input[name="kondisi"]').forEach((r) => r.addEventListener('change', toggleKendala));
 
   $('#f-jurnal').addEventListener('submit', (e) => {

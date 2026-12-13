@@ -10,6 +10,7 @@ import { initJurnal } from './jurnal.js';
 import { initPesan } from './pesan.js';
 import { initRiwayat } from './riwayat.js';
 import { initBeranda } from './beranda.js';
+import { initSop, bukaSop } from './sop.js';
 
 function fillSelects(cfg) {
   const labOpts = cfg.labs.map((l) => `<option value="${esc(l)}">${esc(shortLab(l))}</option>`).join('');
@@ -33,6 +34,11 @@ async function init() {
   initTabs();
   initValidation();
   initRipple();
+  initSop(); // SOP tidak bergantung pada Google Sheets
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sop]');
+    if (b) bukaSop(b.dataset.sop);
+  });
 
   const today = todayStr();
   ['#av-date', '#j-tanggal', '#p-tanggal', '#r-to'].forEach((s) => { $(s).value = today; });

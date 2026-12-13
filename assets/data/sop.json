@@ -1,0 +1,313 @@
+{
+ "disahkan": "Kepala MTs An-Nawawi Berjan",
+ "dokumen": [
+  {
+   "id": "penggunaan",
+   "judul": "Penggunaan Ruang Lab. Komputer",
+   "bagian": [
+    {
+     "judul": "Tujuan",
+     "teks": "Memastikan laboratorium komputer dipakai secara efisien, aman, dan sesuai kebutuhan pembelajaran."
+    },
+    {
+     "judul": "Ruang Lingkup",
+     "teks": "Pembelajaran terjadwal dan kegiatan di luar jadwal, seperti mata pelajaran lain, ekstrakurikuler, asesmen berbasis komputer, dan pelatihan guru."
+    },
+    {
+     "judul": "Jadwal Penggunaan",
+     "daftar": [
+      "Laboratorium dipakai sesuai jadwal yang disusun Kepala Lab berdasarkan jadwal pelajaran madrasah.",
+      "Pemakaian di luar jadwal diajukan kepada Kepala Lab paling lambat 1 (satu) hari sebelumnya dan dicatat dalam buku pemakaian di luar jadwal.",
+      "Bila terjadi bentrok, pembelajaran terjadwal didahulukan, kecuali ada keputusan lain dari Kepala Lab."
+     ]
+    },
+    {
+     "judul": "Sebelum Penggunaan",
+     "daftar": [
+      "Guru menyiapkan materi dan memeriksa kesiapan PC, listrik, jaringan, dan smart TV.",
+      "Siswa masuk dengan tertib dan duduk di PC sesuai nomor yang ditentukan guru."
+     ]
+    },
+    {
+     "judul": "Selama Penggunaan",
+     "daftar": [
+      "Guru mendampingi siswa selama berada di lab dan tidak meninggalkan siswa tanpa pengawasan.",
+      "Perangkat dipakai sesuai tujuan pembelajaran dan tata tertib lab.",
+      "Kerusakan atau gangguan segera dilaporkan kepada Kepala Lab atau teknisi. Bila listrik padam, pekerjaan disimpan dan PC dimatikan."
+     ]
+    },
+    {
+     "judul": "Setelah Penggunaan",
+     "daftar": [
+      "Siswa menyimpan pekerjaan, mematikan PC melalui menu shut down, dan merapikan kursi.",
+      "Guru memeriksa kondisi ruang dan perangkat, lalu mengisi jurnal penggunaan: tanggal, jam, kelas, kegiatan, jumlah peserta, dan kondisi perangkat.",
+      "Pengguna pada jam terakhir mematikan AC, smart TV, dan listrik, mengunci pintu, lalu mengembalikan kunci kepada pengelola."
+     ]
+    },
+    {
+     "judul": "Pelaporan",
+     "teks": "Kepala Lab merekap jurnal penggunaan setiap bulan dan melaporkannya kepada Kepala Madrasah sebagai bahan evaluasi."
+    }
+   ]
+  },
+  {
+   "id": "tatatertib",
+   "judul": "Tata Tertib Ruang Lab. Komputer",
+   "bagian": [
+    {
+     "judul": "Tujuan",
+     "teks": "Menjaga laboratorium komputer tetap aman, bersih, dan tertib agar pembelajaran berjalan lancar dan perangkat awet."
+    },
+    {
+     "judul": "Ruang Lingkup",
+     "teks": "Berlaku bagi siswa, guru, tenaga kependidikan, dan tamu yang berada di ruang laboratorium komputer."
+    },
+    {
+     "judul": "Kewajiban",
+     "daftar": [
+      {
+       "label": "Berpakaian Sopan",
+       "teks": "Mengenakan pakaian rapi dan sopan, serta meletakkan tas di tempat yang disediakan."
+      },
+      {
+       "label": "Tepat Waktu",
+       "teks": "Datang sesuai jadwal dan masuk ke lab setelah guru atau pengelola hadir."
+      },
+      {
+       "label": "Duduk Sesuai Nomor PC",
+       "teks": "Duduk di PC yang ditentukan guru dan memeriksa kondisinya. Kerusakan dilaporkan sebelum kegiatan dimulai."
+      },
+      {
+       "label": "Memakai Perangkat dengan Bijak",
+       "teks": "Memakai perangkat dan perangkat lunak hanya untuk kegiatan yang diizinkan, dan tidak mengubah atau menghapus data milik orang lain."
+      },
+      {
+       "label": "Menjaga Etika",
+       "teks": "Bersikap sopan kepada guru dan teman, baik secara langsung maupun daring, serta saling membantu bila ada yang kesulitan."
+      },
+      {
+       "label": "Menjaga Kebersihan dan Kerapian",
+       "teks": "Merapikan kursi, kabel, dan peralatan setelah selesai, serta mematikan PC melalui menu shut down."
+      },
+      {
+       "label": "Waspada Gangguan Listrik",
+       "teks": "Bila listrik padam atau berkedip, segera simpan pekerjaan dan matikan PC sesuai arahan guru."
+      },
+      {
+       "label": "Menjaga Keamanan",
+       "teks": "Tidak membiarkan pintu terbuka atau perangkat menyala tanpa pengawasan, dan tidak mengizinkan orang yang tidak berkepentingan masuk."
+      }
+     ]
+    },
+    {
+     "judul": "Larangan",
+     "daftar": [
+      {
+       "label": "Makan dan Minum",
+       "teks": "Dilarang makan dan minum di dalam laboratorium."
+      },
+      {
+       "label": "Merokok dan Bahan Berbahaya",
+       "teks": "Dilarang merokok atau membawa bahan berbahaya."
+      },
+      {
+       "label": "Membuat Gaduh",
+       "teks": "Dilarang berbicara keras atau melakukan hal yang mengganggu pembelajaran."
+      },
+      {
+       "label": "Perangkat Pribadi",
+       "teks": "Dilarang menghubungkan flashdisk, ponsel, atau perangkat pribadi ke PC atau jaringan lab tanpa izin guru atau pengelola."
+      },
+      {
+       "label": "Konten Tidak Pantas",
+       "teks": "Dilarang membuka atau menyebarkan konten pornografi, kekerasan, perjudian, dan materi tidak pantas lainnya."
+      },
+      {
+       "label": "Gim dan Media Sosial",
+       "teks": "Dilarang bermain gim atau membuka media sosial di luar kegiatan pembelajaran."
+      },
+      {
+       "label": "Merusak dan Mengambil Barang",
+       "teks": "Dilarang merusak, mencabut kabel, memindahkan, atau mengambil perangkat dan perlengkapan lab."
+      },
+      {
+       "label": "Perangkat Lunak Ilegal",
+       "teks": "Dilarang memasang aplikasi tanpa izin atau memakai perangkat lunak bajakan."
+      },
+      {
+       "label": "Mengubah Pengaturan",
+       "teks": "Dilarang mengubah pengaturan sistem, jaringan, atau perangkat keras tanpa izin."
+      }
+     ]
+    },
+    {
+     "judul": "Sanksi",
+     "daftar": [
+      "Pelanggaran ringan diberi teguran oleh guru atau pengelola lab.",
+      "Pelanggaran berulang dilaporkan kepada wali kelas dan guru BK.",
+      "Kerusakan atau kehilangan karena kelalaian atau kesengajaan menjadi tanggung jawab pelaku sesuai keputusan madrasah."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "visimisi",
+   "judul": "Visi Misi Lab. Komputer",
+   "bagian": [
+    {
+     "judul": "Visi",
+     "kutipan": "Menjadi laboratorium komputer unggulan yang tertib, aman, dan siap pakai, serta mendorong inovasi dan kreativitas teknologi digital untuk membentuk siswa MTs An-Nawawi 01 yang cakap digital dan berakhlak mulia."
+    },
+    {
+     "judul": "Misi",
+     "daftar": [
+      {
+       "label": "Pendidikan Teknologi yang Berkualitas",
+       "teks": "Menyediakan lingkungan lab yang siap pakai untuk pembelajaran teknologi informasi dan komputer yang berkualitas."
+      },
+      {
+       "label": "Perawatan dan Perlindungan Perangkat",
+       "teks": "Merawat perangkat secara rutin dan melindunginya dari gangguan, termasuk gangguan listrik, agar selalu berfungsi."
+      },
+      {
+       "label": "Pengelolaan yang Tertib",
+       "teks": "Mengatur penggunaan lab dengan jadwal, tata tertib, jurnal penggunaan, dan inventaris yang selalu diperbarui."
+      },
+      {
+       "label": "Keterampilan Teknis dan Digital",
+       "teks": "Melatih siswa mengolah data, menyusun dokumen dan presentasi, desain grafis, dasar pemrograman, dan riset berbasis komputer."
+      },
+      {
+       "label": "Kreativitas, Inovasi, dan Kerja Sama",
+       "teks": "Mendorong siswa berpikir kreatif dan bekerja sama melalui proyek-proyek teknologi."
+      },
+      {
+       "label": "Etika Digital dan Keamanan",
+       "teks": "Menanamkan etika digital, keamanan data, dan penggunaan internet yang sehat, selaras dengan nilai-nilai madrasah."
+      },
+      {
+       "label": "Pengembangan Guru dan Layanan",
+       "teks": "Mendukung guru memanfaatkan TIK dan menyiapkan lab untuk asesmen serta kegiatan yang bermanfaat bagi masyarakat."
+      },
+      {
+       "label": "Minat di Bidang Teknologi",
+       "teks": "Menumbuhkan minat siswa pada teknologi melalui kegiatan ekstrakurikuler."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "peminjaman",
+   "judul": "Peminjaman atau Penyewaan Ruang Lab. Komputer",
+   "bagian": [
+    {
+     "judul": "Tujuan",
+     "teks": "Memfasilitasi peminjaman atau penyewaan laboratorium komputer oleh pihak luar untuk keperluan pendidikan, pelatihan, atau kegiatan lain, tanpa mengganggu pembelajaran madrasah."
+    },
+    {
+     "judul": "Ketentuan Umum",
+     "daftar": [
+      "Peminjaman hanya dilayani di luar jam pembelajaran terjadwal.",
+      "Selama peminjaman, peminjam wajib mematuhi tata tertib laboratorium.",
+      "Pengelola atau teknisi madrasah mendampingi selama kegiatan berlangsung.",
+      "Peminjam tidak boleh memasang aplikasi atau mengubah pengaturan tanpa izin pengelola.",
+      "Kerusakan atau kehilangan selama peminjaman menjadi tanggung jawab peminjam."
+     ]
+    },
+    {
+     "subjudul": "A. Lembaga Pendidikan"
+    },
+    {
+     "judul": "Permintaan Peminjaman",
+     "daftar": [
+      "Peminjam mengajukan permohonan tertulis kepada Kepala Lab atau Kepala Madrasah.",
+      "Permohonan memuat nama lembaga, penanggung jawab, tanggal, waktu, tujuan kegiatan, jumlah peserta, dan jumlah PC yang dibutuhkan."
+     ]
+    },
+    {
+     "judul": "Konfirmasi dan Persiapan",
+     "daftar": [
+      "Pengelola memeriksa jadwal dan kesiapan perangkat, lalu memberi jawaban kepada peminjam.",
+      "Peminjam menyiapkan materi dan kebutuhan teknis. Aplikasi khusus dipasang oleh pengelola sebelum kegiatan."
+     ]
+    },
+    {
+     "judul": "Kesepakatan dan Biaya",
+     "daftar": [
+      {
+       "teks": "Pengelola dan peminjam membuat surat perjanjian peminjaman yang memuat:",
+       "sub": [
+        "biaya berdasarkan jumlah unit PC yang dipakai: Rp4.000,00 per PC;",
+        "lama peminjaman minimal 2 (dua) jam;",
+        "aturan penggunaan dan tanggung jawab atas perangkat."
+       ]
+      }
+     ]
+    },
+    {
+     "judul": "Pelaksanaan",
+     "daftar": [
+      "Peminjam datang tepat waktu sesuai jadwal yang disepakati.",
+      "Pengelola menjelaskan tata tertib lab kepada peserta sebelum kegiatan dimulai."
+     ]
+    },
+    {
+     "judul": "Pengembalian dan Evaluasi",
+     "daftar": [
+      "Setelah selesai, peminjam merapikan ruang, mematikan perangkat, dan mengembalikan peralatan yang dipinjam.",
+      "Pengelola dan peminjam memeriksa kondisi perangkat bersama-sama. Kerusakan dicatat dalam berita acara.",
+      "Biaya dibayarkan kepada bendahara madrasah dengan bukti kuitansi.",
+      "Pengelola mencatat kegiatan dalam buku pemakaian di luar jadwal dan mengevaluasinya."
+     ]
+    },
+    {
+     "subjudul": "B. Lembaga Non Pendidikan"
+    },
+    {
+     "judul": "Permintaan Peminjaman",
+     "daftar": [
+      "Peminjam mengajukan permohonan tertulis kepada Kepala Lab atau Kepala Madrasah.",
+      "Permohonan memuat nama lembaga, penanggung jawab, tanggal, waktu, tujuan kegiatan, jumlah peserta, dan jumlah PC yang dibutuhkan."
+     ]
+    },
+    {
+     "judul": "Konfirmasi dan Persiapan",
+     "daftar": [
+      "Pengelola memeriksa jadwal dan kesiapan perangkat, lalu memberi jawaban kepada peminjam.",
+      "Peminjam menyiapkan materi dan kebutuhan teknis. Aplikasi khusus dipasang oleh pengelola sebelum kegiatan."
+     ]
+    },
+    {
+     "judul": "Kesepakatan dan Biaya",
+     "daftar": [
+      {
+       "teks": "Pengelola dan peminjam membuat surat perjanjian peminjaman yang memuat:",
+       "sub": [
+        "biaya berdasarkan pemakaian ruang laboratorium: Rp300.000,00;",
+        "lama peminjaman minimal 2 (dua) jam;",
+        "aturan penggunaan dan tanggung jawab atas perangkat."
+       ]
+      }
+     ]
+    },
+    {
+     "judul": "Pelaksanaan",
+     "daftar": [
+      "Peminjam datang tepat waktu sesuai jadwal yang disepakati.",
+      "Pengelola menjelaskan tata tertib lab kepada peserta sebelum kegiatan dimulai."
+     ]
+    },
+    {
+     "judul": "Pengembalian dan Evaluasi",
+     "daftar": [
+      "Setelah selesai, peminjam merapikan ruang, mematikan perangkat, dan mengembalikan peralatan yang dipinjam.",
+      "Pengelola dan peminjam memeriksa kondisi perangkat bersama-sama. Kerusakan dicatat dalam berita acara.",
+      "Biaya dibayarkan kepada bendahara madrasah dengan bukti kuitansi.",
+      "Pengelola mencatat kegiatan dalam buku pemakaian di luar jadwal dan mengevaluasinya."
+     ]
+    }
+   ]
+  }
+ ]
+}

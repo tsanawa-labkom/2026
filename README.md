@@ -22,6 +22,7 @@ assets/
     pesan.js            tab Pesan Lab dan pembatalan
     riwayat.js          tab Riwayat Jurnal dan cetak
     admin/              modul dasbor: session, ringkasan, kendala, pesanan, pengaturan
+  data/sop.json         isi SOP yang tampil di tab SOP (ubah di sini bila SOP direvisi)
   img/                  logo (WebP 1x/2x) dan favicon
   fonts/                Roboto variable (subset Latin) + lisensinya
 src/input.css           sumber Tailwind (warna sekolah, komponen)

@@ -33,6 +33,7 @@
     <button type="button" role="tab" class="tab" id="tab-jurnal" aria-selected="false" tabindex="-1">Isi Jurnal</button>
     <button type="button" role="tab" class="tab" id="tab-pesan" aria-selected="false" tabindex="-1">Pesan Lab</button>
     <button type="button" role="tab" class="tab" id="tab-riwayat" aria-selected="false" tabindex="-1">Riwayat Jurnal</button>
+    <button type="button" role="tab" class="tab" id="tab-sop" aria-selected="false" tabindex="-1">SOP</button>
     </div>
   </div>
 </header>
@@ -79,6 +80,22 @@
     <div class="card">
       <h2 class="mb-1 text-lg font-bold">Isi Jurnal Penggunaan</h2>
       <p class="hint mb-4">Diisi setiap kali selesai memakai lab. Kalau jamnya ada di jadwal, kelas, mapel, dan nama akan terisi sendiri.</p>
+      <section aria-labelledby="tj-judul" class="mb-5 rounded-sm bg-brand-50 p-4 dark:bg-slate-900/60">
+        <div class="mb-3 flex flex-wrap items-baseline gap-x-3">
+          <h3 id="tj-judul" class="font-semibold">Tanggung jawab guru pemakai</h3>
+          <button type="button" class="text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400" data-sop="penggunaan">Baca SOP lengkap</button>
+        </div>
+        <div class="grid gap-4 text-sm sm:grid-cols-3">
+          <div><p class="mb-1 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Sebelum</p>
+            <p>Guru menyiapkan materi dan memeriksa kesiapan PC, listrik, jaringan, dan smart TV.</p></div>
+          <div><p class="mb-1 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Selama</p>
+            <ul class="list-disc space-y-1 pl-4"><li>Guru mendampingi siswa selama berada di lab dan tidak meninggalkan siswa tanpa pengawasan.</li>
+            <li>Kerusakan atau gangguan segera dilaporkan kepada Kepala Lab atau teknisi. Bila listrik padam, pekerjaan disimpan dan PC dimatikan.</li></ul></div>
+          <div><p class="mb-1 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Setelah</p>
+            <ul class="list-disc space-y-1 pl-4"><li>Siswa menyimpan pekerjaan, mematikan PC melalui menu shut down, dan merapikan kursi.</li>
+            <li>Guru memeriksa kondisi ruang dan perangkat, lalu mengisi jurnal penggunaan.</li></ul></div>
+        </div>
+      </section>
       <form id="f-jurnal" novalidate>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div class="field">
@@ -146,6 +163,13 @@
             <span class="error-msg" id="e-j-kode">Masukkan kode akses dari Kepala Lab.</span>
           </div>
         </div>
+        <p id="j-terakhir" class="slot slot-busy mt-5 text-sm" hidden>
+          <b>Anda pemakai terakhir lab ini hari ini.</b> Sesuai SOP: matikan AC, smart TV, dan listrik, kunci pintu, lalu kembalikan kunci kepada pengelola.
+        </p>
+        <label class="mt-4 flex items-start gap-2 text-sm">
+          <input type="checkbox" id="j-sop" required class="mt-0.5 accent-brand-700">
+          <span>Ruang dan perangkat sudah saya periksa, dan PC sudah dimatikan sesuai SOP Penggunaan Ruang Lab. Komputer.</span>
+        </label>
         <div class="mt-4 flex flex-wrap items-center gap-4">
           <button class="btn" type="submit">Simpan jurnal</button>
           <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" id="j-ingat" class="accent-brand-700"> Ingat nama &amp; kode di perangkat ini</label>
@@ -158,7 +182,9 @@
   <section role="tabpanel" id="panel-pesan" aria-labelledby="tab-pesan" hidden>
     <div class="card">
       <h2 class="mb-1 text-lg font-bold">Pesan Laboratorium</h2>
-      <p class="hint mb-4">Untuk memakai lab di luar jadwal tetap. Jam yang sudah terisi tidak bisa dipesan.</p>
+      <p class="hint mb-4">Untuk memakai lab di luar jadwal tetap. Jam yang sudah terisi tidak bisa dipesan.
+        Sesuai SOP, pemakaian di luar jadwal diajukan paling lambat 1 (satu) hari sebelumnya.
+        <button type="button" class="font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-400" data-sop="penggunaan">Lihat SOP</button></p>
       <form id="f-pesan" novalidate>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div class="field">
@@ -255,6 +281,15 @@
     </div>
   </section>
 
+
+  <!-- SOP -->
+  <section role="tabpanel" id="panel-sop" aria-labelledby="tab-sop" hidden>
+    <div class="card">
+      <h2 class="text-lg font-bold">Standar Operasional Prosedur</h2>
+      <p class="hint mt-1">Berlaku bagi semua pemakai Laboratorium Komputer MTs An-Nawawi 01 Berjan. Tekan judul untuk membuka atau menutup.</p>
+    </div>
+    <div id="sop-out"><div class="card"><p class="hint">Memuat…</p></div></div>
+  </section>
 
   <datalist id="dl-nama"></datalist>
   <datalist id="dl-kelas"></datalist>
