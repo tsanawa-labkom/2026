@@ -34,7 +34,8 @@ const SH = {
   PESAN: 'Pemesanan',
   JURNAL: 'Jurnal',
   MASTER: 'Master',
-  LIBUR: 'Libur'
+  LIBUR: 'Libur',
+  INV: 'Inventaris'
 };
 
 const HEADERS = {
@@ -45,7 +46,10 @@ const HEADERS = {
            'Kegiatan', 'Jumlah Pengguna', 'PC Dipakai', 'Kondisi', 'Kendala',
            'Status Tindak Lanjut', 'Catatan Tindak Lanjut', 'Tanggal Selesai'],
   Master: ['Nama Guru/Karyawan', 'Kelas'],
-  Libur: ['Tanggal', 'Sampai (opsional)', 'Keterangan']
+  Libur: ['Tanggal', 'Sampai (opsional)', 'Keterangan'],
+  Inventaris: ['ID', 'Lab', 'Kategori', 'Nama Barang', 'Nomor Unit', 'Jumlah', 'Baik', 'Rusak', 'Perbaikan',
+               'Merek/Spesifikasi', 'Tahun Pengadaan', 'Sumber Dana', 'Kode Inventaris', 'Catatan Perbaikan',
+               'Tanggal Perbaikan', 'Diperbarui']
 };
 const STATUS_TL = ['Baru', 'Diproses', 'Selesai'];
 // SOP Penggunaan: pemakaian di luar jadwal diajukan paling lambat 1 hari sebelumnya.
@@ -70,6 +74,8 @@ function setup() {
   });
   ss.getSheetByName(SH.LIBUR).getRange('A:B').setNumberFormat('@');
   ss.getSheetByName(SH.JADWAL).getRange('H:H').setNumberFormat('@');
+  ss.getSheetByName(SH.INV).getRange('E:E').setNumberFormat('@');
+  ss.getSheetByName(SH.INV).getRange('O:O').setNumberFormat('@');
   // Kolom tanggal disimpan sebagai teks (yyyy-mm-dd) agar tidak bergeser zona waktu.
   ss.getSheetByName(SH.PESAN).getRange('C:C').setNumberFormat('@');
   ss.getSheetByName(SH.JURNAL).getRange('C:C').setNumberFormat('@');
@@ -464,6 +470,10 @@ function adminRoute_(b) {
     case 'adminBatalPesan':  return adminBatalPesan_(b);
     case 'adminPutusPesan':  return adminPutusPesan_(b);
     case 'adminSetKode':     return adminSetKode_(b);
+    case 'adminInvList':     return invList_();
+    case 'adminInvSimpan':   return adminInvSimpan_(b);
+    case 'adminInvMassal':   return adminInvMassal_(b);
+    case 'adminInvHapus':    return adminInvHapus_(b);
     default: throw new Error('Aksi admin tidak dikenal.');
   }
 }
@@ -518,7 +528,8 @@ function publicSummary_(bulan) {
   return {
     bulan: s.bulan, hariEfektif: s.hariEfektif, hariBerjalan: s.hariBerjalan,
     sesiTerjadwal: s.sesiTerjadwal, sesiTerisi: s.sesiTerisi, totalJurnal: s.totalJurnal,
-    perLab: s.perLab, perMapel: s.perMapel, kendalaBulanIni: s.kendalaBulanIni, kendalaStatus: s.kendalaStatus
+    perLab: s.perLab, perMapel: s.perMapel, kendalaBulanIni: s.kendalaBulanIni, kendalaStatus: s.kendalaStatus,
+    pcSiap: pcSiap_()
   };
 }
 
@@ -699,4 +710,136 @@ function adminSetKode_(b) {
     throw new Error('Kode admin lama salah.');
   props.setProperty(jenis, baru);
   return { jenis: jenis };
+}
+
+
+// ====== INVENTARIS ======
+const KONDISI_UNIT = ['Baik', 'Rusak', 'Perbaikan'];
+
+function invSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SH.INV);
+  if (!sh) throw new Error('Sheet "Inventaris" belum ada. Jalankan setup().');
+  return sh;
+}
+
+function invList_() {
+  return rows_(SH.INV).map(function (r) {
+    const unit = str_(r[4]);
+    const baik = toInt_(r[6]) || 0, rusak = toInt_(r[7]) || 0, perbaikan = toInt_(r[8]) || 0;
+    return {
+      id: str_(r[0]), lab: normLab_(r[1]) || str_(r[1]), kategori: str_(r[2]), nama: str_(r[3]), unit: unit,
+      jumlah: baik + rusak + perbaikan, baik: baik, rusak: rusak, perbaikan: perbaikan,
+      status: unit ? (rusak ? 'Rusak' : perbaikan ? 'Perbaikan' : 'Baik') : '',
+      spek: str_(r[9]), tahun: str_(r[10]), dana: str_(r[11]), kode: str_(r[12]),
+      catatan: str_(r[13]), tglPerbaikan: dateText_(r[14]), diperbarui: r[15] instanceof Date ? fmt_(r[15]) : str_(r[15])
+    };
+  }).filter(function (x) { return x.id; });
+}
+
+/** Ringkasan publik: jumlah PC (per unit, kategori PC) yang baik per lab. */
+function pcSiap_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SH.INV);
+  if (!sh) return [];
+  const list = invList_().filter(function (x) { return x.unit && /^pc$/i.test(x.kategori); });
+  return LABS.map(function (lab) {
+    const pc = list.filter(function (x) { return x.lab === lab; });
+    return { lab: lab, total: pc.length, baik: pc.filter(function (x) { return x.status === 'Baik'; }).length };
+  });
+}
+
+function invBaris_(id, b, kondisi) {
+  return [id, b.lab, clean_(b.kategori), clean_(b.nama), clean_(b.unit),
+    kondisi.baik + kondisi.rusak + kondisi.perbaikan, kondisi.baik, kondisi.rusak, kondisi.perbaikan,
+    clean_(b.spek), clean_(b.tahun), clean_(b.dana), clean_(b.kode), clean_(b.catatan),
+    b.tglPerbaikan ? fmt_(parseDate_(b.tglPerbaikan)) : '', new Date()];
+}
+
+function invValid_(b) {
+  const lab = normLab_(b.lab);
+  if (!lab) throw new Error('Pilih laboratorium.');
+  req_(b.kategori, 'Kategori');
+  req_(b.nama, 'Nama barang');
+  if (b.tahun && !/^\d{4}$/.test(String(b.tahun).trim())) throw new Error('Tahun pengadaan ditulis 4 angka, mis. 2024.');
+  let kondisi;
+  if (str_(b.unit)) {
+    if (KONDISI_UNIT.indexOf(b.status) < 0) throw new Error('Pilih kondisi unit.');
+    kondisi = { baik: b.status === 'Baik' ? 1 : 0, rusak: b.status === 'Rusak' ? 1 : 0, perbaikan: b.status === 'Perbaikan' ? 1 : 0 };
+  } else {
+    kondisi = { baik: toInt_(b.baik) || 0, rusak: toInt_(b.rusak) || 0, perbaikan: toInt_(b.perbaikan) || 0 };
+    if (kondisi.baik + kondisi.rusak + kondisi.perbaikan < 1) throw new Error('Isi jumlah barang (baik, rusak, atau perbaikan).');
+  }
+  return { lab: lab, kondisi: kondisi };
+}
+
+function adminInvSimpan_(b) {
+  const v = invValid_(b);
+  const data = Object.assign({}, b, { lab: v.lab, unit: str_(b.unit) });
+  const sh = invSheet_();
+  const rows = sh.getDataRange().getValues();
+  // Nomor unit tidak boleh ganda di lab yang sama
+  if (data.unit) {
+    for (let i = 1; i < rows.length; i++) {
+      if (str_(rows[i][0]) !== String(b.id || '') && normLab_(rows[i][1]) === v.lab &&
+          str_(rows[i][4]).toLowerCase() === data.unit.toLowerCase())
+        throw new Error('Nomor unit ' + data.unit + ' sudah ada di ' + v.lab + '.');
+    }
+  }
+  if (b.id) {
+    for (let i = 1; i < rows.length; i++) {
+      if (str_(rows[i][0]) !== String(b.id)) continue;
+      sh.getRange(i + 1, 1, 1, HEADERS.Inventaris.length).setValues([invBaris_(b.id, data, v.kondisi)]);
+      return { id: b.id };
+    }
+    throw new Error('Barang tidak ditemukan.');
+  }
+  const id = newId_('I');
+  sh.appendRow(invBaris_(id, data, v.kondisi));
+  return { id: id };
+}
+
+/** Membuat banyak unit sekaligus, mis. PC 01 s.d. PC 70. Nomor yang sudah ada dilewati. */
+function adminInvMassal_(b) {
+  const lab = normLab_(b.lab);
+  if (!lab) throw new Error('Pilih laboratorium.');
+  req_(b.kategori, 'Kategori');
+  req_(b.nama, 'Nama barang');
+  const awalan = str_(b.awalan);
+  req_(awalan, 'Awalan nomor');
+  const dari = parseInt(b.dari, 10), sampai = parseInt(b.sampai, 10);
+  if (!(dari >= 1 && sampai >= dari)) throw new Error('Rentang nomor tidak valid.');
+  if (sampai - dari + 1 > 200) throw new Error('Paling banyak 200 unit sekali tambah.');
+  if (b.tahun && !/^\d{4}$/.test(String(b.tahun).trim())) throw new Error('Tahun pengadaan ditulis 4 angka, mis. 2024.');
+
+  const sh = invSheet_();
+  const ada = {};
+  sh.getDataRange().getValues().slice(1).forEach(function (r) {
+    if (normLab_(r[1]) === lab) ada[str_(r[4]).toLowerCase()] = 1;
+  });
+  const lebar = Math.max(2, String(sampai).length);
+  const stamp = Utilities.formatDate(new Date(), TZ, 'yyMMddHHmmss');
+  const baru = [];
+  let dilewati = 0;
+  for (let n = dari; n <= sampai; n++) {
+    const unit = awalan + ' ' + String(n).padStart(lebar, '0');
+    if (ada[unit.toLowerCase()]) { dilewati++; continue; }
+    const id = 'I' + stamp + (LABS.indexOf(lab) + 1) + String(n).padStart(3, '0') + Utilities.getUuid().slice(0, 2).toUpperCase();
+    baru.push(invBaris_(id,
+      { lab: lab, kategori: b.kategori, nama: b.nama, unit: unit, spek: b.spek, tahun: b.tahun, dana: b.dana, kode: '', catatan: '' },
+      { baik: 1, rusak: 0, perbaikan: 0 }));
+  }
+  if (baru.length) sh.getRange(sh.getLastRow() + 1, 1, baru.length, baru[0].length).setValues(baru);
+  return { dibuat: baru.length, dilewati: dilewati };
+}
+
+function adminInvHapus_(b) {
+  req_(b.id, 'ID barang');
+  const sh = invSheet_();
+  const rows = sh.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (str_(rows[i][0]) !== String(b.id)) continue;
+    sh.deleteRow(i + 1);
+    return { id: b.id };
+  }
+  throw new Error('Barang tidak ditemukan.');
 }

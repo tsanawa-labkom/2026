@@ -1,17 +1,17 @@
 // Titik masuk aplikasi.
-import { $, esc, shortLab, todayStr, parts, store } from './utils.js?v=202612130748';
-import { apiGet, connected } from './api.js?v=202612130748';
-import { state } from './state.js?v=202612130748';
-import { initTabs } from './tabs.js?v=202612130748';
-import { initRipple } from './ripple.js?v=202612130748';
-import { initDrawer } from './drawer.js?v=202612130748';
-import { initValidation, pairJam } from './forms.js?v=202612130748';
-import { initAvailability } from './availability.js?v=202612130748';
-import { initJurnal } from './jurnal.js?v=202612130748';
-import { initPesan } from './pesan.js?v=202612130748';
-import { initRiwayat } from './riwayat.js?v=202612130748';
-import { initBeranda } from './beranda.js?v=202612130748';
-import { initSop, bukaSop } from './sop.js?v=202612130748';
+import { $, esc, shortLab, todayStr, parts, store } from './utils.js?v=202612130820';
+import { apiGet, connected } from './api.js?v=202612130820';
+import { state } from './state.js?v=202612130820';
+import { initTabs } from './tabs.js?v=202612130820';
+import { initRipple } from './ripple.js?v=202612130820';
+import { initDrawer } from './drawer.js?v=202612130820';
+import { initValidation, pairJam } from './forms.js?v=202612130820';
+import { initAvailability } from './availability.js?v=202612130820';
+import { initJurnal } from './jurnal.js?v=202612130820';
+import { initPesan } from './pesan.js?v=202612130820';
+import { initRiwayat } from './riwayat.js?v=202612130820';
+import { initBeranda } from './beranda.js?v=202612130820';
+import { initSop, bukaSop } from './sop.js?v=202612130820';
 
 function fillSelects(cfg) {
   const labOpts = cfg.labs.map((l) => `<option value="${esc(l)}">${esc(shortLab(l))}</option>`).join('');

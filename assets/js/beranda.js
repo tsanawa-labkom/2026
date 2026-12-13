@@ -1,10 +1,10 @@
 // Tab Beranda: informasi umum untuk semua pengunjung (tanpa login).
-import { $, esc, shortLab, todayStr, longDate, monthLabel, loader } from './utils.js?v=202612130748';
-import { apiGet } from './api.js?v=202612130748';
-import { state } from './state.js?v=202612130748';
-import { getAv, itemAt } from './availability.js?v=202612130748';
-import { pct, bar, tile, groupTable } from './widgets.js?v=202612130748';
-import { selectTab } from './tabs.js?v=202612130748';
+import { $, esc, shortLab, todayStr, longDate, monthLabel, loader } from './utils.js?v=202612130820';
+import { apiGet } from './api.js?v=202612130820';
+import { state } from './state.js?v=202612130820';
+import { getAv, itemAt } from './availability.js?v=202612130820';
+import { pct, bar, tile, groupTable } from './widgets.js?v=202612130820';
+import { selectTab } from './tabs.js?v=202612130820';
 
 const nowHM = () => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
   .format(new Date()).replace(':', '.');
@@ -71,7 +71,12 @@ async function loadRingkasan() {
       return tile(`Pemakaian ${esc(shortLab(l.lab))}`, p === null ? '–' : `${p}%`,
         `${l.jamTerpakai} dari ${l.jamTersedia} jam pelajaran · ${l.sesi} sesi`, p === null ? '' : bar(p));
     }).join('');
+    const pc = (s.pcSiap || []).filter((x) => x.total).map((x) => {
+      const p = pct(x.baik, x.total);
+      return tile(`PC siap pakai · ${esc(shortLab(x.lab))}`, `${x.baik}/${x.total}`, `${x.total - x.baik} PC rusak atau dalam perbaikan`, bar(p));
+    }).join('');
     out.innerHTML = `<div class="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">${tiles}</div>
+      ${pc ? `<div class="mb-4 grid grid-cols-2 gap-3 sm:gap-4">${pc}</div>` : ''}
       <div class="mb-4 grid gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">${labs}${groupTable('Pemakaian per mapel / keperluan', s.perMapel, 'Mapel')}</div>
       <p class="hint">Semua angka berasal dari jurnal yang diisi pengguna. Persentase pemakaian membandingkan jam pelajaran yang terpakai dengan 9 jam per hari efektif yang sudah lewat.</p>`;
   } catch (err) {

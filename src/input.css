@@ -121,6 +121,22 @@
     border: 0 !important; white-space: nowrap !important;
   }
 
+  /* Dialog modal ala Material */
+  .modal {
+    @apply m-auto w-[min(42rem,calc(100%-1.5rem))] max-w-none rounded-sm bg-white p-0 text-slate-800 shadow-z3
+           dark:bg-slate-800 dark:text-slate-100;
+  }
+  .modal::backdrop { background: rgb(0 0 0 / .45); }
+
+  /* Kotak unit di peta inventaris */
+  .unit {
+    @apply inline-flex h-9 min-w-11 items-center justify-center rounded-sm px-1 text-xs font-semibold tabular-nums
+           focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-700;
+  }
+  .unit-baik { @apply bg-emerald-100 text-emerald-900 hover:bg-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:hover:bg-emerald-900; }
+  .unit-rusak { @apply bg-red-600 text-white hover:bg-red-700; }
+  .unit-perbaikan { @apply border-2 border-dashed border-amber-700 bg-amber-300 text-slate-900 hover:bg-amber-400; }
+
   /* Penanda sedang memuat */
   .loader { @apply flex items-center gap-3 py-2 text-sm text-slate-600 dark:text-slate-300; }
   .spinner {
@@ -176,4 +192,5 @@
   .card { break-inside: avoid; overflow: visible !important; box-shadow: none !important; padding: 0 !important; }
   .tbl :is(th, td) { border: 1px solid #000 !important; color: #000 !important; }
   .tbl th { background: #eee !important; }
+  .unit { border: 1px solid #000 !important; }
 }

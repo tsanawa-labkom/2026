@@ -1,15 +1,16 @@
 // Titik masuk dasbor admin.
-import { $ } from '../utils.js?v=202612130748';
-import { apiPost, connected } from '../api.js?v=202612130748';
-import { initTabs } from '../tabs.js?v=202612130748';
-import { initRipple } from '../ripple.js?v=202612130748';
-import { initDrawer } from '../drawer.js?v=202612130748';
-import { initValidation } from '../forms.js?v=202612130748';
-import { session, setOnExpire, adminCall } from './session.js?v=202612130748';
-import { initRingkasan, loadSummary } from './ringkasan.js?v=202612130748';
-import { initKendala, loadKendala } from './kendala.js?v=202612130748';
-import { initPesanan, loadPesanan } from './pesanan.js?v=202612130748';
-import { initPengaturan } from './pengaturan.js?v=202612130748';
+import { $ } from '../utils.js?v=202612130820';
+import { apiPost, connected } from '../api.js?v=202612130820';
+import { initTabs } from '../tabs.js?v=202612130820';
+import { initRipple } from '../ripple.js?v=202612130820';
+import { initDrawer } from '../drawer.js?v=202612130820';
+import { initValidation } from '../forms.js?v=202612130820';
+import { session, setOnExpire, adminCall } from './session.js?v=202612130820';
+import { initRingkasan, loadSummary } from './ringkasan.js?v=202612130820';
+import { initKendala, loadKendala } from './kendala.js?v=202612130820';
+import { initPesanan, loadPesanan } from './pesanan.js?v=202612130820';
+import { initPengaturan } from './pengaturan.js?v=202612130820';
+import { initInventaris, loadInventaris } from './inventaris.js?v=202612130820';
 
 function showLogin(msg = '') {
   $('#app').hidden = true;
@@ -36,10 +37,12 @@ function showApp() {
     initKendala();
     initPesanan();
     initPengaturan();
+    initInventaris();
   }
   loadSummary();
   loadKendala();
   loadPesanan();
+  loadInventaris();
 }
 
 function init() {

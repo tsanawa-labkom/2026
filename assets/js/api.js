@@ -1,5 +1,5 @@
 // Komunikasi dengan Google Apps Script.
-import { API_URL } from './config.js?v=202612130748';
+import { API_URL } from './config.js?v=202612130820';
 
 export const connected = /^https:\/\/script\.google\.com\//.test(API_URL);
 

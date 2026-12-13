@@ -1,5 +1,5 @@
 // Tab dengan pola WAI-ARIA: panah kiri/kanan, Home, End.
-import { $$ } from './utils.js?v=202612130748';
+import { $$ } from './utils.js?v=202612130820';
 
 let tabs = [];
 

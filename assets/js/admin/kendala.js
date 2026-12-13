@@ -1,7 +1,7 @@
 // Tab Kendala: tindak lanjut laporan kerusakan dari jurnal.
-import { $, esc, shortLab, longDate, toast, loader } from '../utils.js?v=202612130748';
-import { adminCall } from './session.js?v=202612130748';
-import { loadSummary } from './ringkasan.js?v=202612130748';
+import { $, esc, shortLab, longDate, toast, loader } from '../utils.js?v=202612130820';
+import { adminCall } from './session.js?v=202612130820';
+import { loadSummary } from './ringkasan.js?v=202612130820';
 
 const WARNA = {
   Baru: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100',

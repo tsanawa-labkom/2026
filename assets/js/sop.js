@@ -1,6 +1,6 @@
 // Tab SOP: dimuat dari assets/data/sop.json (ubah isi SOP di berkas itu).
-import { $, esc } from './utils.js?v=202612130748';
-import { selectTab } from './tabs.js?v=202612130748';
+import { $, esc } from './utils.js?v=202612130820';
+import { selectTab } from './tabs.js?v=202612130820';
 
 function item(x) {
   if (typeof x === 'string') return `<li>${esc(x)}</li>`;
@@ -21,7 +21,7 @@ function bagian(b) {
 export async function initSop() {
   const out = $('#sop-out');
   try {
-    const res = await fetch('assets/data/sop.json?v=202612130748');
+    const res = await fetch('assets/data/sop.json?v=202612130820');
     const data = await res.json();
     out.innerHTML = data.dokumen.map((d, i) => `
       <details class="card group" id="sop-${esc(d.id)}"${i === 0 ? ' open' : ''}>
