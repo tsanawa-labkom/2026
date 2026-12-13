@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dasbor Ka Lab · Jurnal Laboratorium Komputer</title>
+  <title>Dasbor Ka Lab · Laboratorium Komputer</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#007a38">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
@@ -17,10 +17,11 @@
 <header class="appbar sm:sticky sm:top-0 sm:z-20 print:hidden">
   <div class="mx-auto flex max-w-7xl items-center gap-2 px-3 pb-1 pt-3 sm:gap-3 sm:px-5">
     <img src="assets/img/logo.webp" srcset="assets/img/logo.webp 1x, assets/img/logo@2x.webp 2x"
-         width="58" height="56" alt="Logo MTs An-Nawawi 01 Berjan" fetchpriority="high" class="h-11 w-auto sm:h-14">
+         width="58" height="56" alt="Logo MTs An-Nawawi 01 Berjan" fetchpriority="high" class="h-11 w-auto sm:h-16">
     <div class="mr-auto min-w-0">
-      <h1 class="text-base font-medium leading-tight sm:text-xl">Dasbor Kepala Laboratorium</h1>
-      <p class="hidden text-sm text-brand-100 sm:block">Jurnal Penggunaan Laboratorium Komputer · MTs An-Nawawi 01 Berjan</p>
+      <h1 class="text-base font-medium leading-tight sm:text-xl">Laboratorium Komputer <span class="ml-1 inline-block rounded-full bg-white/15 px-2 py-0.5 align-middle text-xs font-medium uppercase tracking-wider">Dasbor Ka Lab</span></h1>
+      <p class="text-sm leading-snug text-brand-100">MTs An-Nawawi 01 Berjan</p>
+      <p class="hidden text-xs leading-snug text-brand-100 sm:block"><span class="italic">"Bisa Ngaji, Bisa Sekolah"</span><br>Jalan KH Zarkasyi No. 1 Berjan, Lugosobo, Gebang, Purworejo</p>
     </div>
     <a href="./" class="nav-link shrink-0"><span class="sm:hidden">Utama</span><span class="hidden sm:inline">Halaman utama</span></a>
     <button type="button" id="btn-keluar" class="nav-link shrink-0" hidden>Keluar</button>
@@ -43,7 +44,7 @@
   <section id="login" class="mx-auto mt-6 max-w-sm" hidden>
     <div class="card">
       <h2 class="mb-1 text-lg font-bold">Masuk sebagai admin</h2>
-      <p class="hint mb-4">Kode admin berbeda dengan kode akses guru. Kode awal tertulis di Execution log saat <code>setup()</code> dijalankan.</p>
+      <p class="hint mb-4">Kode ini bukan kode akses guru. Kode awalnya ada di Execution log Apps Script setelah <code>setup()</code> dijalankan.</p>
       <form id="f-login" novalidate>
         <div class="field">
           <label class="label req" for="l-kode">Kode admin</label>
@@ -89,7 +90,7 @@
           <button type="button" class="btn btn-ghost print:hidden" id="b-salin">Salin untuk WhatsApp</button>
           <button type="button" class="btn btn-ghost print:hidden" id="b-cetak">Cetak</button>
         </div>
-        <p class="hint mb-3 print:hidden">Sesi dari jadwal tetap dan pemesanan yang sudah lewat tetapi belum ada jurnalnya. Bulan dipilih di tab Ringkasan. Tanggal libur di sheet <b>Libur</b> tidak dihitung.</p>
+        <p class="hint mb-3 print:hidden">Sesi jadwal tetap dan pesanan yang sudah lewat, tetapi jurnalnya belum diisi. Bulannya mengikuti pilihan di tab Ringkasan. Tanggal di sheet <b>Libur</b> tidak ikut dihitung.</p>
         <div id="b-out" class="overflow-x-auto"></div>
       </div>
     </section>
@@ -128,7 +129,7 @@
       <div class="grid gap-4 lg:grid-cols-2">
         <div class="card mb-0">
           <h2 class="mb-1 text-lg font-bold">Kode akses guru</h2>
-          <p class="hint mb-4">Dipakai guru dan karyawan saat mengisi jurnal dan memesan lab. Setelah diganti, beri tahu kode baru lewat grup.</p>
+          <p class="hint mb-4">Kode untuk guru dan karyawan saat mengisi jurnal dan memesan lab. Setelah diganti, umumkan kode barunya di grup.</p>
           <form id="f-kode-guru" novalidate>
             <div class="grid gap-3 sm:grid-cols-2">
               <div class="field">
@@ -170,11 +171,11 @@
         </div>
       </div>
       <div class="card mt-4">
-        <h2 class="mb-2 text-lg font-bold">Diubah langsung di Google Sheets</h2>
+        <h2 class="mb-2 text-lg font-bold">Yang diatur di Google Sheets</h2>
         <ul class="list-disc space-y-1 pl-5 text-sm">
           <li><b>Jadwal</b>: jadwal tetap mingguan (Hari, Jam Mulai, Jam Selesai, Lab, Kelas, Mapel, Guru).</li>
           <li><b>Master</b>: daftar nama guru/karyawan dan kelas untuk saran isian.</li>
-          <li><b>Libur</b>: tanggal libur (kolom Sampai diisi bila libur lebih dari sehari). Tanggal ini tertutup untuk pemesanan dan tidak dihitung sebagai jurnal belum diisi.</li>
+          <li><b>Libur</b>: tanggal libur. Isi kolom Sampai bila liburnya lebih dari sehari. Pada tanggal itu lab tidak bisa dipesan, dan sesinya tidak masuk daftar jurnal belum diisi.</li>
         </ul>
       </div>
     </section>

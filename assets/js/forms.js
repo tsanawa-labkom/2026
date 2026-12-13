@@ -39,7 +39,7 @@ export async function submitForm(form, action, after) {
     const data = await apiPost({ action, ...Object.fromEntries(new FormData(form)) });
     await after(data);
   } catch (err) {
-    toast(err.message || 'Terjadi kesalahan. Periksa koneksi lalu coba lagi.', true);
+    toast(err.message || 'Gagal terhubung. Periksa internet, lalu coba lagi.', true);
   } finally {
     btn.disabled = false;
   }

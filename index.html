@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jurnal Laboratorium Komputer · MTs An-Nawawi 01 Berjan</title>
-  <meta name="description" content="Cek ketersediaan, pesan, dan isi jurnal penggunaan Laboratorium Komputer MTs An-Nawawi 01 Berjan.">
+  <title>Laboratorium Komputer · MTs An-Nawawi 01 Berjan</title>
+  <meta name="description" content="Jadwal, pemesanan, dan jurnal penggunaan Laboratorium Komputer MTs An-Nawawi 01 Berjan.">
   <meta name="theme-color" content="#007a38">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -17,10 +17,11 @@
 <header class="appbar sm:sticky sm:top-0 sm:z-20 print:hidden">
   <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 pb-1 pt-3 sm:px-5">
     <img src="assets/img/logo.webp" srcset="assets/img/logo.webp 1x, assets/img/logo@2x.webp 2x"
-         width="58" height="56" alt="Logo MTs An-Nawawi 01 Berjan" fetchpriority="high" class="h-11 w-auto sm:h-14">
+         width="58" height="56" alt="Logo MTs An-Nawawi 01 Berjan" fetchpriority="high" class="h-11 w-auto sm:h-16">
     <div class="mr-auto min-w-0">
-      <h1 class="text-base font-medium leading-tight sm:text-xl">Jurnal Penggunaan Laboratorium Komputer</h1>
-      <p class="hidden text-sm text-brand-100 sm:block">MTs An-Nawawi 01 Berjan · cek jadwal, pesan lab, dan isi jurnal</p>
+      <h1 class="text-base font-medium leading-tight sm:text-xl">Laboratorium Komputer</h1>
+      <p class="text-sm leading-snug text-brand-100">MTs An-Nawawi 01 Berjan</p>
+      <p class="hidden text-xs leading-snug text-brand-100 sm:block"><span class="italic">"Bisa Ngaji, Bisa Sekolah"</span><br>Jalan KH Zarkasyi No. 1 Berjan, Lugosobo, Gebang, Purworejo</p>
     </div>
     <a href="admin.html" class="nav-link shrink-0"><span class="sm:hidden">Admin</span><span class="hidden sm:inline">Login admin</span></a>
   </div>
@@ -77,7 +78,7 @@
   <section role="tabpanel" id="panel-jurnal" aria-labelledby="tab-jurnal" hidden>
     <div class="card">
       <h2 class="mb-1 text-lg font-bold">Isi Jurnal Penggunaan</h2>
-      <p class="hint mb-4">Isi setiap selesai memakai laboratorium. Bila jam yang dipilih ada di jadwal, kelas, mapel, dan nama terisi otomatis.</p>
+      <p class="hint mb-4">Diisi setiap kali selesai memakai lab. Kalau jamnya ada di jadwal, kelas, mapel, dan nama akan terisi sendiri.</p>
       <form id="f-jurnal" novalidate>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div class="field">
@@ -157,7 +158,7 @@
   <section role="tabpanel" id="panel-pesan" aria-labelledby="tab-pesan" hidden>
     <div class="card">
       <h2 class="mb-1 text-lg font-bold">Pesan Laboratorium</h2>
-      <p class="hint mb-4">Untuk pemakaian di luar jadwal tetap. Sistem menolak jam yang sudah terpakai.</p>
+      <p class="hint mb-4">Untuk memakai lab di luar jadwal tetap. Jam yang sudah terisi tidak bisa dipesan.</p>
       <form id="f-pesan" novalidate>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div class="field">
@@ -205,13 +206,13 @@
     <div class="card">
       <details id="batal-box">
         <summary class="cursor-pointer font-semibold">Batalkan pemesanan</summary>
-        <p class="hint mt-2">ID dibuat otomatis oleh sistem saat pemesanan tersimpan. Untuk membatalkan, buka tab Ketersediaan lalu tekan <b>Batalkan</b> pada slot pesanan Anda; ID akan terisi sendiri.</p>
+        <p class="hint mt-2">Buka tab Ketersediaan, lalu tekan <b>Batalkan</b> pada slot pesanan Anda. ID pesanan akan terisi sendiri di sini.</p>
         <form id="f-batal" novalidate class="mt-3">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div class="field">
               <label class="label req" for="b-id">ID pemesanan</label>
               <input class="input" id="b-id" name="id" readonly tabindex="-1" placeholder="Pilih dari tab Ketersediaan" aria-describedby="h-b-id">
-              <span class="hint" id="h-b-id">Terisi otomatis, tidak bisa diketik.</span>
+              <span class="hint" id="h-b-id">Terisi dari tab Ketersediaan.</span>
             </div>
             <div class="field">
               <label class="label req" for="b-nama">Nama pemesan</label>

@@ -17,7 +17,7 @@ function jamSekarang(hm) {
 
 function keteranganWaktu(hm) {
   const { jam, istirahat } = state.cfg;
-  if (hm < jam[0].mulai) return `Belum masuk jam pelajaran (mulai ${jam[0].mulai})`;
+  if (hm < jam[0].mulai) return `Jam pelajaran belum dimulai (mulai ${jam[0].mulai})`;
   if (hm >= jam[jam.length - 1].selesai) return 'Jam pelajaran hari ini sudah selesai';
   if (istirahat.mulai <= hm && hm < istirahat.selesai) return `Istirahat (${istirahat.mulai}–${istirahat.selesai})`;
   const j = state.cfg.jam.find((x) => x.mulai <= hm && hm < x.selesai);
@@ -61,9 +61,9 @@ async function loadRingkasan() {
     const k = pct(s.sesiTerisi, s.sesiTerjadwal);
     const ks = s.kendalaStatus;
     const tiles = [
-      tile('Jurnal masuk', s.totalJurnal, `sesi penggunaan tercatat di ${monthLabel(s.bulan)}`),
-      tile('Kepatuhan jurnal', k === null ? '–' : `${k}%`, `${s.sesiTerisi} dari ${s.sesiTerjadwal} sesi terjadwal berjurnal`, k === null ? '' : bar(k)),
-      tile('Hari efektif', `${s.hariBerjalan}/${s.hariEfektif}`, 'hari sudah berjalan bulan ini'),
+      tile('Jurnal masuk', s.totalJurnal, `sesi tercatat selama ${monthLabel(s.bulan)}`),
+      tile('Kepatuhan jurnal', k === null ? '–' : `${k}%`, `${s.sesiTerisi} dari ${s.sesiTerjadwal} sesi terjadwal sudah diisi jurnalnya`, k === null ? '' : bar(k)),
+      tile('Hari efektif', `${s.hariBerjalan}/${s.hariEfektif}`, 'hari sekolah bulan ini sudah lewat'),
       tile('Perangkat bermasalah', ks.baru + ks.diproses, `${ks.baru} baru · ${ks.diproses} diproses · ${ks.selesaiBulanIni} selesai bulan ini`)
     ].join('');
     const labs = s.perLab.map((l) => {
@@ -73,7 +73,7 @@ async function loadRingkasan() {
     }).join('');
     out.innerHTML = `<div class="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">${tiles}</div>
       <div class="mb-4 grid gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">${labs}${groupTable('Pemakaian per mapel / keperluan', s.perMapel, 'Mapel')}</div>
-      <p class="hint">Angka dihitung dari jurnal yang diisi pengguna. Pemakaian = jam pelajaran terpakai dibanding 9 jam × hari efektif yang sudah berjalan.</p>`;
+      <p class="hint">Semua angka berasal dari jurnal yang diisi pengguna. Persentase pemakaian membandingkan jam pelajaran yang terpakai dengan 9 jam per hari efektif yang sudah lewat.</p>`;
   } catch (err) {
     out.innerHTML = `<div class="card"><p class="text-red-600 dark:text-red-400">${esc(err.message)}</p></div>`;
   }

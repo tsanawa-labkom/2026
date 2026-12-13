@@ -28,7 +28,7 @@ export function initPesan() {
     submitForm(f, 'addPesan', async (d) => {
       avCache.delete($('#p-tanggal').value);
       const h = $('#p-hasil');
-      h.textContent = `Pemesanan tercatat (ID ${d.id}). Untuk membatalkan, tekan Batalkan pada slot ini di tab Ketersediaan.`;
+      h.textContent = `Pesanan tercatat dengan ID ${d.id}. Kalau batal, tekan Batalkan pada slot ini di tab Ketersediaan.`;
       h.hidden = false;
       resetKeep(f, ['tanggal', 'lab', 'jamMulai', 'jamSelesai', 'nama', 'kelas', 'kode']);
       toast('Pemesanan tercatat.');

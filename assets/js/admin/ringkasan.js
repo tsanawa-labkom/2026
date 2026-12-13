@@ -8,10 +8,10 @@ let data = null;
 function renderRingkasan(s) {
   const k = pct(s.sesiTerisi, s.sesiTerjadwal);
   const tiles = [
-    tile('Kepatuhan jurnal', k === null ? '–' : `${k}%`, `${s.sesiTerisi} dari ${s.sesiTerjadwal} sesi terjadwal sudah berjurnal`, k === null ? '' : bar(k)),
+    tile('Kepatuhan jurnal', k === null ? '–' : `${k}%`, `${s.sesiTerisi} dari ${s.sesiTerjadwal} sesi terjadwal sudah diisi jurnalnya`, k === null ? '' : bar(k)),
     tile('Jurnal belum diisi', s.belumIsi.length, 'sesi terjadwal tanpa jurnal'),
     tile('Kendala belum selesai', s.kendalaTerbuka, `${s.kendalaBulanIni} laporan kendala bulan ini`),
-    tile('Jurnal masuk', s.totalJurnal, `${s.hariBerjalan} dari ${s.hariEfektif} hari efektif sudah berjalan`)
+    tile('Jurnal masuk', s.totalJurnal, `${s.hariBerjalan} dari ${s.hariEfektif} hari efektif sudah lewat`)
   ].join('');
   const labs = s.perLab.map((l) => {
     const p = pct(l.jamTerpakai, l.jamTersedia);
@@ -20,14 +20,14 @@ function renderRingkasan(s) {
   }).join('');
   return `<div class="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">${tiles}</div>
     <div class="mb-4 grid gap-4 sm:grid-cols-2">${labs}</div>
-    <p class="hint mb-4">Pemakaian dihitung dari jurnal yang masuk, dibanding 9 jam pelajaran × hari efektif yang sudah berjalan per lab. Jam yang sama di lab yang sama dihitung sekali.</p>
+    <p class="hint mb-4">Persentase pemakaian membandingkan jam pelajaran yang tercatat di jurnal dengan 9 jam per hari efektif yang sudah lewat, untuk tiap lab. Dua jurnal pada jam dan lab yang sama dihitung satu kali.</p>
     <div class="grid gap-4 lg:grid-cols-2">${groupTable('Per mapel / keperluan', s.perMapel, 'Mapel')}${groupTable('Per pengguna', s.perPengguna, 'Nama')}</div>`;
 }
 
 function jamText(x) { return x.mulai === x.selesai ? `${x.mulai}` : `${x.mulai}–${x.selesai}`; }
 
 function renderBelum(s) {
-  if (!s.belumIsi.length) return '<p class="hint">Semua sesi yang sudah lewat sudah berjurnal.</p>';
+  if (!s.belumIsi.length) return '<p class="hint">Semua sesi yang sudah lewat sudah diisi jurnalnya.</p>';
   const tr = s.belumIsi.map((x) => `<tr><td class="whitespace-nowrap">${esc(shortDate(x.tanggal))}</td><td>${jamText(x)}</td>
     <td class="whitespace-nowrap">${esc(shortLab(x.lab))}</td><td>${esc(x.kelas)}</td><td>${esc(x.mapel)}</td><td>${esc(x.nama)}</td>
     <td class="text-xs">${esc(x.sumber)}</td></tr>`).join('');
@@ -42,7 +42,8 @@ function teksWA(s) {
   const blok = Object.keys(per).sort().map((n) => `*${n}*\n` + per[n]
     .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.mulai - b.mulai)
     .map((x) => `- ${longDate(x.tanggal)}, jam ke-${jamText(x)}, ${shortLab(x.lab)}${x.kelas ? ` (${x.kelas})` : ''}`).join('\n'));
-  return `Pengingat jurnal Laboratorium Komputer (${monthLabel(s.bulan)})\nSesi berikut belum ada jurnalnya:\n\n${blok.join('\n\n')}\n\nMohon diisi di halaman jurnal lab. Terima kasih.`;
+  const url = new URL('./', location.href).href;
+  return `Pengingat jurnal Laboratorium Komputer, ${monthLabel(s.bulan)}.\nJurnal untuk sesi berikut belum diisi:\n\n${blok.join('\n\n')}\n\nMohon diisi lewat ${url}\nTerima kasih.`;
 }
 
 export async function loadSummary() {
@@ -74,6 +75,6 @@ export function initRingkasan() {
   $('#b-salin').addEventListener('click', async () => {
     if (!data?.belumIsi.length) { toast('Tidak ada jurnal yang belum diisi.'); return; }
     try { await navigator.clipboard.writeText(teksWA(data)); toast('Daftar tersalin. Tempel di grup WhatsApp.'); }
-    catch { toast('Browser menolak menyalin. Pilih teks tabel secara manual.', true); }
+    catch { toast('Browser tidak mengizinkan penyalinan. Salin teks tabel secara manual.', true); }
   });
 }

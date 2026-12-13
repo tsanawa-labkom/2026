@@ -27,7 +27,7 @@ function istirahatRow(cols) {
 function renderDay(av) {
   const { cfg } = state;
   const title = `<p class="mb-2 font-bold">${esc(longDate(av.tanggal))}</p>`;
-  if (av.libur) return `${title}<p>Libur${av.keterangan ? ': ' + esc(av.keterangan) : ''}. Laboratorium tidak dijadwalkan.</p>`;
+  if (av.libur) return `${title}<p>Libur${av.keterangan ? ': ' + esc(av.keterangan) : ''}. Tidak ada jadwal lab.</p>`;
   const future = av.tanggal >= todayStr();
   let rows = '';
   for (const j of cfg.jam) {
@@ -72,7 +72,7 @@ function renderWeek(days) {
     if (j.ke === cfg.istirahat.setelahJam) rows += istirahatRow(days.length + 1);
   }
   const head = days.map((d) => `<th scope="col" class="text-center">${esc(shortDate(d.tanggal))}</th>`).join('');
-  return `<p class="hint mb-2">L1 = Lab Kom 1, L2 = Lab Kom 2. Arahkan kursor atau buka tampilan Hari untuk detail.</p>
+  return `<p class="hint mb-2">L1 = Lab Kom 1, L2 = Lab Kom 2. Untuk detail, arahkan kursor ke kotaknya atau buka tampilan Hari.</p>
     <div class="overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Jam</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${legend('chip')}`;
 }
 
