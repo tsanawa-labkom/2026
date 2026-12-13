@@ -1,6 +1,6 @@
 // Tab Riwayat Jurnal dan cetak.
-import { $, esc, shortLab, shortDate, longDate, loader } from './utils.js';
-import { apiGet } from './api.js';
+import { $, esc, shortLab, shortDate, longDate, loader } from './utils.js?v=202612130748';
+import { apiGet } from './api.js?v=202612130748';
 
 let lastRows = [];
 

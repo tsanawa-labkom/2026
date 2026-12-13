@@ -1,10 +1,10 @@
 // Tab Beranda: informasi umum untuk semua pengunjung (tanpa login).
-import { $, esc, shortLab, todayStr, longDate, monthLabel, loader } from './utils.js';
-import { apiGet } from './api.js';
-import { state } from './state.js';
-import { getAv, itemAt } from './availability.js';
-import { pct, bar, tile, groupTable } from './widgets.js';
-import { selectTab } from './tabs.js';
+import { $, esc, shortLab, todayStr, longDate, monthLabel, loader } from './utils.js?v=202612130748';
+import { apiGet } from './api.js?v=202612130748';
+import { state } from './state.js?v=202612130748';
+import { getAv, itemAt } from './availability.js?v=202612130748';
+import { pct, bar, tile, groupTable } from './widgets.js?v=202612130748';
+import { selectTab } from './tabs.js?v=202612130748';
 
 const nowHM = () => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
   .format(new Date()).replace(':', '.');

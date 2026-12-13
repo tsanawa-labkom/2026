@@ -1,6 +1,6 @@
 // Validasi formulir, sinkronisasi ARIA, dan pengiriman data.
-import { $$, toast } from './utils.js';
-import { apiPost, connected } from './api.js';
+import { $$, toast } from './utils.js?v=202612130748';
+import { apiPost, connected } from './api.js?v=202612130748';
 
 // aria-describedby menunjuk pesan galat hanya saat galat tampil.
 function linkError(el, shown) {

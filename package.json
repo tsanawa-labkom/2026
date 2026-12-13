@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "build": "tailwindcss -i src/input.css -o assets/css/app.css --minify",
-    "dev": "tailwindcss -i src/input.css -o assets/css/app.css --watch"
+    "dev": "tailwindcss -i src/input.css -o assets/css/app.css --watch",
+    "rilis": "npm run build && node scripts/versi.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/roboto": "^5.3.1",

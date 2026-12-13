@@ -1,7 +1,7 @@
 // Tab Pemesanan: setujui/tolak permintaan, daftar semua pesanan, dan pembatalan oleh admin.
-import { $, esc, shortLab, shortDate, longDate, todayStr, toast, loader } from '../utils.js';
-import { adminCall } from './session.js';
-import { loadSummary } from './ringkasan.js';
+import { $, esc, shortLab, shortDate, longDate, todayStr, toast, loader } from '../utils.js?v=202612130748';
+import { adminCall } from './session.js?v=202612130748';
+import { loadSummary } from './ringkasan.js?v=202612130748';
 
 const WARNA = {
   Menunggu: 'text-amber-700 dark:text-amber-300',

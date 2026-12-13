@@ -1,5 +1,5 @@
 // Sesi admin: token disimpan di sessionStorage (hilang saat tab ditutup).
-import { apiPost } from '../api.js';
+import { apiPost } from '../api.js?v=202612130748';
 
 const KEY = 'jl_admin_token';
 let memToken = null;

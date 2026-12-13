@@ -1,7 +1,7 @@
 // Tab Ringkasan dan Jurnal Belum Diisi (keduanya dari satu data ringkasan bulanan).
-import { $, $$, esc, shortLab, shortDate, longDate, monthLabel, todayStr, toast, loader } from '../utils.js';
-import { adminCall } from './session.js';
-import { pct, bar, tile, groupTable } from '../widgets.js';
+import { $, $$, esc, shortLab, shortDate, longDate, monthLabel, todayStr, toast, loader } from '../utils.js?v=202612130748';
+import { adminCall } from './session.js?v=202612130748';
+import { pct, bar, tile, groupTable } from '../widgets.js?v=202612130748';
 
 let data = null;
 

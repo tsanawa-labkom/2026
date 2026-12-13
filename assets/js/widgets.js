@@ -1,5 +1,5 @@
 // Komponen tampilan bersama: stat tile, bar meter, tabel dengan bar.
-import { esc } from './utils.js';
+import { esc } from './utils.js?v=202612130748';
 
 export const pct = (a, b) => (b ? Math.round((a / b) * 100) : null);
 

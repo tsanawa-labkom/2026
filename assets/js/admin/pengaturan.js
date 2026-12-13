@@ -1,6 +1,6 @@
 // Tab Pengaturan: ganti kode akses guru dan kode admin.
-import { $, toast } from '../utils.js';
-import { adminCall } from './session.js';
+import { $, toast } from '../utils.js?v=202612130748';
+import { adminCall } from './session.js?v=202612130748';
 
 function matchCheck(baru, ulang) {
   const sync = () => ulang.setCustomValidity(ulang.value && ulang.value !== baru.value ? 'Tidak sama' : '');

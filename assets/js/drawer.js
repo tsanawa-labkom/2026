@@ -1,7 +1,7 @@
 // Menu samping (navigation drawer) untuk layar HP. Isinya dibangun dari tab yang ada,
 // jadi tidak perlu ditulis dua kali. Di layar ≥ sm, tab biasa yang dipakai.
-import { $, $$ } from './utils.js';
-import { selectTab } from './tabs.js';
+import { $, $$ } from './utils.js?v=202612130748';
+import { selectTab } from './tabs.js?v=202612130748';
 
 const ICON_MENU = '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>';
 const ICON_TUTUP = '<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';

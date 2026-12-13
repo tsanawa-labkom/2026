@@ -1,8 +1,8 @@
 // Tab Isi Jurnal.
-import { $, $$, store, toast } from './utils.js';
-import { avCache } from './state.js';
-import { submitForm, resetKeep } from './forms.js';
-import { getAv, itemAt } from './availability.js';
+import { $, $$, store, toast } from './utils.js?v=202612130748';
+import { avCache } from './state.js?v=202612130748';
+import { submitForm, resetKeep } from './forms.js?v=202612130748';
+import { getAv, itemAt } from './availability.js?v=202612130748';
 
 // Isi kelas, mapel, nama, dan jam selesai dari jadwal bila slotnya terjadwal.
 async function autofill() {

@@ -42,6 +42,10 @@ npm run dev        # build otomatis setiap file disimpan
 
 Kelas yang disusun di JavaScript harus ditulis utuh (`'bg-red-700'`, bukan `'bg-' + warna`) agar terdeteksi saat build.
 
+## Sebelum setiap rilis
+
+Jalankan `npm run rilis`. Perintah ini membangun CSS dan memberi nomor versi (`?v=...`) pada semua berkas JS, CSS, dan data, supaya browser tidak mencampur berkas lama dari cache dengan berkas baru. Tanpa langkah ini, pengguna bisa mendapat halaman setengah lama setengah baru selama sampai 10 menit setelah push.
+
 ## Mencoba di komputer sendiri
 
 Modul JavaScript tidak jalan bila `index.html` dibuka langsung dari folder (`file://`). Jalankan server lokal:
