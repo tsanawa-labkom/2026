@@ -2,6 +2,7 @@
 import { $ } from '../utils.js';
 import { apiPost, connected } from '../api.js';
 import { initTabs } from '../tabs.js';
+import { initRipple } from '../ripple.js';
 import { initValidation } from '../forms.js';
 import { session, setOnExpire, adminCall } from './session.js';
 import { initRingkasan, loadSummary } from './ringkasan.js';
@@ -11,6 +12,7 @@ import { initPengaturan } from './pengaturan.js';
 
 function showLogin(msg = '') {
   $('#app').hidden = true;
+  $('#admin-tabs').hidden = true;
   $('#btn-keluar').hidden = true;
   $('#login').hidden = false;
   $('#login-msg').textContent = msg;
@@ -21,6 +23,7 @@ let started = false;
 function showApp() {
   $('#login').hidden = true;
   $('#app').hidden = false;
+  $('#admin-tabs').hidden = false;
   $('#btn-keluar').hidden = false;
   if (!started) {
     started = true;
@@ -37,6 +40,7 @@ function showApp() {
 function init() {
   initTabs();
   initValidation();
+  initRipple();
   setOnExpire(showLogin);
 
   if (!connected) { showLogin('Belum terhubung: isi API_URL di assets/js/config.js.'); return; }

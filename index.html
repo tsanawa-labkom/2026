@@ -8,35 +8,40 @@
   <meta name="theme-color" content="#007a38">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/roboto-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/app.css">
   <script type="module" src="assets/js/main.js"></script>
 </head>
 <body class="min-h-screen" data-page="publik">
 
-<header class="bg-brand-700 text-white print:hidden">
-  <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 py-3 sm:px-5">
+<header class="appbar sm:sticky sm:top-0 sm:z-20 print:hidden">
+  <div class="mx-auto flex max-w-7xl items-center gap-3 px-3 pb-1 pt-3 sm:px-5">
     <img src="assets/img/logo.webp" srcset="assets/img/logo.webp 1x, assets/img/logo@2x.webp 2x"
-         width="58" height="56" alt="Logo MTs An-Nawawi 01 Berjan" fetchpriority="high" class="h-12 w-auto sm:h-14">
-    <div>
-      <h1 class="text-lg font-bold leading-tight sm:text-xl">Jurnal Penggunaan Laboratorium Komputer</h1>
-      <p class="text-sm text-brand-100">MTs An-Nawawi 01 Berjan · cek jadwal, pesan lab, dan isi jurnal</p>
+         width="58" height="56" alt="Logo MTs An-Nawawi 01 Berjan" fetchpriority="high" class="h-11 w-auto sm:h-14">
+    <div class="mr-auto min-w-0">
+      <h1 class="text-base font-medium leading-tight sm:text-xl">Jurnal Penggunaan Laboratorium Komputer</h1>
+      <p class="hidden text-sm text-brand-100 sm:block">MTs An-Nawawi 01 Berjan · cek jadwal, pesan lab, dan isi jurnal</p>
     </div>
+    <a href="admin.html" class="nav-link shrink-0"><span class="sm:hidden">Admin</span><span class="hidden sm:inline">Login admin</span></a>
   </div>
-</header>
+  <div class="mx-auto max-w-7xl px-1 sm:px-3">
+    <div role="tablist" aria-label="Menu aplikasi" class="flex overflow-x-auto [scrollbar-width:none]">
 
-<main class="mx-auto max-w-7xl px-2 pb-12 pt-3 sm:px-5 print:max-w-none print:p-0">
-  <div id="setup-notice" class="mb-3 rounded-lg bg-amber-50 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-200" hidden>
-    Aplikasi belum terhubung ke Google Sheets. Isi <code>API_URL</code> di <code>assets/js/config.js</code>.
-  </div>
-
-  <div role="tablist" aria-label="Menu aplikasi"
-       class="mb-4 flex overflow-x-auto border-b border-slate-300 [scrollbar-width:none] dark:border-slate-700 print:hidden">
     <button type="button" role="tab" class="tab" id="tab-beranda" aria-selected="true" tabindex="0">Beranda</button>
     <button type="button" role="tab" class="tab" id="tab-jadwal" aria-selected="false" tabindex="-1">Ketersediaan</button>
     <button type="button" role="tab" class="tab" id="tab-jurnal" aria-selected="false" tabindex="-1">Isi Jurnal</button>
     <button type="button" role="tab" class="tab" id="tab-pesan" aria-selected="false" tabindex="-1">Pesan Lab</button>
     <button type="button" role="tab" class="tab" id="tab-riwayat" aria-selected="false" tabindex="-1">Riwayat Jurnal</button>
+    </div>
   </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-2 pb-12 pt-4 sm:px-5 print:max-w-none print:p-0">
+  <div id="setup-notice" class="mb-3 rounded-lg bg-amber-50 p-3 text-amber-900 dark:bg-amber-950 dark:text-amber-200" hidden>
+    Aplikasi belum terhubung ke Google Sheets. Isi <code>API_URL</code> di <code>assets/js/config.js</code>.
+  </div>
+
+
 
   <!-- BERANDA -->
   <section role="tabpanel" id="panel-beranda" aria-labelledby="tab-beranda">
@@ -59,7 +64,7 @@
         <label class="label" for="av-date">Tanggal</label>
         <input class="input" type="date" id="av-date">
       </div>
-      <div class="inline-flex overflow-hidden rounded-lg border border-brand-700 dark:border-brand-400" role="group" aria-label="Tampilan">
+      <div class="inline-flex overflow-hidden rounded-sm shadow-z1" role="group" aria-label="Tampilan">
         <button type="button" class="seg-btn" id="view-day" aria-pressed="true">Hari</button>
         <button type="button" class="seg-btn" id="view-week" aria-pressed="false">Pekan</button>
       </div>
@@ -124,8 +129,8 @@
             <label class="label" for="j-pc">Jumlah PC dipakai</label>
             <input class="input" type="number" id="j-pc" name="pc" min="0" max="80" inputmode="numeric">
           </div>
-          <fieldset class="rounded-lg border border-slate-300 px-3 py-2 sm:col-span-2 dark:border-slate-600">
-            <legend class="label px-1">Kondisi perangkat</legend>
+          <fieldset class="sm:col-span-2">
+            <legend class="label mb-2">Kondisi perangkat</legend>
             <label class="mr-5 inline-flex items-center gap-2"><input type="radio" name="kondisi" value="Baik" checked class="accent-brand-700"> Baik</label>
             <label class="inline-flex items-center gap-2"><input type="radio" name="kondisi" value="Ada kendala" class="accent-brand-700"> Ada kendala</label>
           </fieldset>
@@ -249,7 +254,6 @@
     </div>
   </section>
 
-  <p class="mt-8 text-center text-sm print:hidden"><a href="admin.html" class="text-slate-500 underline-offset-4 hover:underline dark:text-slate-400">Dasbor Ka Lab</a></p>
 
   <datalist id="dl-nama"></datalist>
   <datalist id="dl-kelas"></datalist>

@@ -23,6 +23,7 @@ assets/
     riwayat.js          tab Riwayat Jurnal dan cetak
     admin/              modul dasbor: session, ringkasan, kendala, pesanan, pengaturan
   img/                  logo (WebP 1x/2x) dan favicon
+  fonts/                Roboto variable (subset Latin) + lisensinya
 src/input.css           sumber Tailwind (warna sekolah, komponen)
 Code.gs                 backend, ditempel di Apps Script (tidak dipakai GitHub Pages)
 package.json            skrip build Tailwind

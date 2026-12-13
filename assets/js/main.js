@@ -3,6 +3,7 @@ import { $, esc, shortLab, todayStr, parts, store } from './utils.js';
 import { apiGet, connected } from './api.js';
 import { state } from './state.js';
 import { initTabs } from './tabs.js';
+import { initRipple } from './ripple.js';
 import { initValidation, pairJam } from './forms.js';
 import { initAvailability } from './availability.js';
 import { initJurnal } from './jurnal.js';
@@ -31,6 +32,7 @@ function restoreSaved() {
 async function init() {
   initTabs();
   initValidation();
+  initRipple();
 
   const today = todayStr();
   ['#av-date', '#j-tanggal', '#p-tanggal', '#r-to'].forEach((s) => { $(s).value = today; });
