@@ -1,0 +1,113 @@
+// Tab Ketersediaan: tampilan harian dan pekanan.
+import { $, esc, shortLab, todayStr, longDate, shortDate } from './utils.js';
+import { apiGet } from './api.js';
+import { state, avCache } from './state.js';
+import { prefillPesan, prefillBatal } from './pesan.js';
+
+let view = 'day';
+
+export async function getAv(date, force = false) {
+  if (!force && avCache.has(date)) return avCache.get(date);
+  const d = await apiGet({ action: 'availability', date });
+  avCache.set(date, d);
+  return d;
+}
+export const itemAt = (av, lab, ke) => av.terpakai.find((it) => it.lab === lab && it.mulai <= ke && ke <= it.selesai);
+const jurnalAt = (av, lab, ke) => av.jurnal.some((it) => it.lab === lab && it.mulai <= ke && ke <= it.selesai);
+
+const legend = (k) => `<div class="mt-3 flex flex-wrap gap-2 text-sm">
+  <span class="${k} ${k}-free">Kosong</span><span class="${k} ${k}-busy">Jadwal tetap</span><span class="${k} ${k}-book">Pemesanan</span></div>`;
+// Kelas Tailwind harus tertulis utuh agar ikut ter-build: slot slot-free slot-busy slot-book chip chip-free chip-busy chip-book
+
+function istirahatRow(cols) {
+  const { istirahat } = state.cfg;
+  return `<tr class="istirahat"><td colspan="${cols}">Istirahat ${istirahat.mulai}–${istirahat.selesai}</td></tr>`;
+}
+
+function renderDay(av) {
+  const { cfg } = state;
+  const title = `<p class="mb-2 font-bold">${esc(longDate(av.tanggal))}</p>`;
+  if (av.libur) return `${title}<p>Hari libur, laboratorium tidak dijadwalkan.</p>`;
+  const future = av.tanggal >= todayStr();
+  let rows = '';
+  for (const j of cfg.jam) {
+    rows += `<tr><td class="whitespace-nowrap">Jam ke-${j.ke}<small class="block text-slate-500 dark:text-slate-400">${j.mulai}–${j.selesai}</small></td>`;
+    for (const lab of cfg.labs) {
+      const it = itemAt(av, lab, j.ke);
+      const done = jurnalAt(av, lab, j.ke) ? '<span class="tag">✔ jurnal terisi</span>' : '';
+      if (it) {
+        const cls = it.sumber === 'Pemesanan' ? 'slot-book' : 'slot-busy';
+        const cancel = it.id && future
+          ? ` <button type="button" class="btn btn-ghost btn-sm" data-cancel="${esc(it.id)}">Batalkan</button>` : '';
+        rows += `<td><div class="slot ${cls}"><b>${esc(it.kelas || '-')}</b> · ${esc(it.mapel || '')}<br>${esc(it.nama || '')}<br>
+          <span class="tag">${esc(it.sumber)}${it.id ? ' · ' + esc(it.id) : ''}</span> ${done}${cancel}</div></td>`;
+      } else {
+        const book = future ? `<button type="button" class="btn btn-ghost btn-sm" data-book="${esc(lab)}|${j.ke}">Pesan</button>` : '';
+        rows += `<td><div class="slot slot-free"><span>Kosong ${done}</span>${book}</div></td>`;
+      }
+    }
+    rows += '</tr>';
+    if (j.ke === cfg.istirahat.setelahJam) rows += istirahatRow(cfg.labs.length + 1);
+  }
+  const head = cfg.labs.map((l) => `<th scope="col">${esc(shortLab(l))}</th>`).join('');
+  return `${title}<div class="overflow-x-auto"><table class="tbl table-fixed">
+    <thead><tr><th scope="col" class="w-[4.6rem] sm:w-28">Jam</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${legend('slot')}`;
+}
+
+function renderWeek(days) {
+  const { cfg } = state;
+  let rows = '';
+  for (const j of cfg.jam) {
+    rows += `<tr><td class="whitespace-nowrap">Jam ke-${j.ke}<small class="block text-slate-500 dark:text-slate-400">${j.mulai}</small></td>`;
+    for (const d of days) {
+      rows += '<td class="text-center">' + cfg.labs.map((lab, i) => {
+        const it = itemAt(d, lab, j.ke);
+        const cls = !it ? 'chip-free' : it.sumber === 'Pemesanan' ? 'chip-book' : 'chip-busy';
+        const title = it ? `${shortLab(lab)}: ${it.kelas} ${it.mapel} – ${it.nama}` : `${shortLab(lab)}: kosong`;
+        return `<span class="chip ${cls}" title="${esc(title)}">L${i + 1}</span>`;
+      }).join('') + '</td>';
+    }
+    rows += '</tr>';
+    if (j.ke === cfg.istirahat.setelahJam) rows += istirahatRow(days.length + 1);
+  }
+  const head = days.map((d) => `<th scope="col" class="text-center">${esc(shortDate(d.tanggal))}</th>`).join('');
+  return `<p class="hint mb-2">L1 = Lab Kom 1, L2 = Lab Kom 2. Arahkan kursor atau buka tampilan Hari untuk detail.</p>
+    <div class="overflow-x-auto"><table class="tbl"><thead><tr><th scope="col">Jam</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${legend('chip')}`;
+}
+
+export async function loadAv(force = false) {
+  const out = $('#av-out');
+  const date = $('#av-date').value || todayStr();
+  out.innerHTML = '<p class="hint">Memuat…</p>';
+  try {
+    if (view === 'day') {
+      out.innerHTML = renderDay(await getAv(date, force));
+    } else {
+      const days = await apiGet({ action: 'week', date });
+      days.forEach((d) => avCache.set(d.tanggal, d));
+      out.innerHTML = renderWeek(days);
+    }
+  } catch (err) {
+    out.innerHTML = `<p class="text-red-600 dark:text-red-400">${esc(err.message)}</p>`;
+  }
+}
+
+export function initAvailability() {
+  $('#av-date').addEventListener('change', () => loadAv());
+  $('#av-refresh').addEventListener('click', () => { avCache.clear(); loadAv(true); });
+  for (const [id, v] of [['#view-day', 'day'], ['#view-week', 'week']]) {
+    $(id).addEventListener('click', () => {
+      view = v;
+      $('#view-day').setAttribute('aria-pressed', v === 'day');
+      $('#view-week').setAttribute('aria-pressed', v === 'week');
+      loadAv();
+    });
+  }
+  $('#av-out').addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cancel]');
+    if (c) return prefillBatal(c.dataset.cancel);
+    const b = e.target.closest('[data-book]');
+    if (b) { const [lab, ke] = b.dataset.book.split('|'); prefillPesan($('#av-date').value, lab, ke); }
+  });
+  loadAv();
+}

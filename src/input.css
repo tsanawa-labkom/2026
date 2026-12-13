@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* Pindai file HTML dan JS proyek ini saja */
+@source not "../node_modules";
+@source not "../Code.gs";
+
+/* Warna diambil dari logo MTs An-Nawawi 01 Berjan */
+@theme {
+  --color-brand-50: #eef8f1;
+  --color-brand-100: #d5efdd;
+  --color-brand-300: #8dc63f;
+  --color-brand-400: #5fbf6e;
+  --color-brand-600: #009444;
+  --color-brand-700: #007a38;
+  --color-brand-800: #00602c;
+  --color-aksen: #f7941d;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  :root { color-scheme: light dark; }
+  body { @apply bg-slate-100 text-slate-800 dark:bg-slate-900 dark:text-slate-100; }
+}
+
+/* Komponen yang dipakai berulang (termasuk dari JavaScript) */
+@layer components {
+  .card { @apply mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800; }
+
+  .field { @apply flex flex-col gap-1; }
+  .label { @apply text-sm font-semibold; }
+  .req::after { content: " *"; @apply text-red-600 dark:text-red-400; }
+  .hint { @apply text-sm text-slate-500 dark:text-slate-400; }
+
+  .input {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-800
+           focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600
+           dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:focus-visible:outline-brand-400;
+  }
+  .input[readonly] { @apply cursor-not-allowed bg-slate-100 dark:bg-slate-700; }
+  .input:user-invalid { @apply border-red-600 dark:border-red-400; }
+  .error-msg { @apply hidden text-sm text-red-600 dark:text-red-400; }
+  .field:has(:user-invalid) .error-msg { @apply block; }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-brand-700 bg-brand-700 px-4 py-2
+           text-white hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700
+           disabled:cursor-progress disabled:opacity-60 dark:border-brand-400 dark:bg-brand-400 dark:text-slate-900 dark:hover:bg-brand-300;
+  }
+  .btn-ghost { @apply bg-transparent text-brand-700 hover:bg-brand-50 dark:bg-transparent dark:text-brand-400 dark:hover:bg-slate-700; }
+  .btn-sm { @apply px-2.5 py-1 text-sm; }
+
+  .tab {
+    @apply relative flex-none px-4 py-2.5 text-slate-500 hover:text-brand-700 focus-visible:outline-2
+           focus-visible:-outline-offset-2 focus-visible:outline-brand-700 dark:text-slate-400 dark:hover:text-brand-400;
+  }
+  /* Garis bawah dari border, bukan background, agar tetap tampil di mode kontras tinggi */
+  .tab[aria-selected="true"] { @apply text-brand-700 dark:text-brand-400; }
+  .tab[aria-selected="true"]::after {
+    content: ""; @apply absolute inset-x-0 bottom-0 border-b-[3px] border-brand-700 dark:border-brand-400;
+  }
+
+  .seg-btn { @apply px-3.5 py-2 text-brand-700 aria-pressed:bg-brand-700 aria-pressed:text-white dark:text-brand-400 dark:aria-pressed:bg-brand-400 dark:aria-pressed:text-slate-900; }
+
+  .tbl { @apply w-full border-collapse text-sm; }
+  .tbl :is(th, td) { @apply border border-slate-200 p-1.5 text-left align-top sm:p-2 dark:border-slate-700; }
+  .tbl th { @apply bg-brand-50 dark:bg-slate-700; }
+  .tbl .istirahat td { @apply bg-slate-100 text-center italic text-slate-500 dark:bg-slate-900/60 dark:text-slate-400; }
+
+  .slot { @apply rounded-md px-2 py-1.5; }
+  .slot-free { @apply flex flex-col items-start justify-between gap-1 bg-emerald-50 text-emerald-800 sm:flex-row sm:items-center dark:bg-emerald-950 dark:text-emerald-300; }
+  .slot-busy { @apply bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200; }
+  .slot-book { @apply bg-violet-50 text-violet-900 dark:bg-violet-950 dark:text-violet-200; }
+  .slot b { @apply text-slate-900 dark:text-white; }
+  .tag { @apply mt-1 inline-block rounded-full border border-current px-2 text-xs; }
+
+  .chip { @apply m-px inline-block min-w-[2.6em] rounded px-1 text-xs font-semibold; }
+  .chip-free { @apply bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300; }
+  .chip-busy { @apply bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200; }
+  .chip-book { @apply bg-violet-50 text-violet-900 dark:bg-violet-950 dark:text-violet-200; }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
+    width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important;
+    border: 0 !important; white-space: nowrap !important;
+  }
+}
+
+/* Cetak riwayat jurnal */
+@media print {
+  body { background: #fff !important; color: #000 !important; font-size: 11pt; }
+  [role="tabpanel"]:not(#panel-riwayat) { display: none !important; }
+  #panel-riwayat { display: block !important; }
+  .card { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  .tbl :is(th, td) { border-color: #000 !important; color: #000 !important; }
+  .tbl th { background: #eee !important; }
+}

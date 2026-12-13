@@ -1,0 +1,12 @@
+{
+  "name": "jurnal-lab-komputer",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i src/input.css -o assets/css/app.css --minify",
+    "dev": "tailwindcss -i src/input.css -o assets/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

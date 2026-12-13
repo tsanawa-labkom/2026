@@ -1,0 +1,52 @@
+# Jurnal Penggunaan Laboratorium Komputer
+
+MTs An-Nawawi 01 Berjan. Halaman statis untuk GitHub Pages, dengan Google Sheets sebagai database melalui Google Apps Script.
+
+## Struktur
+
+```
+index.html              halaman utama (markup saja)
+assets/
+  css/app.css           hasil build Tailwind (sudah jadi, ikut di-commit)
+  js/
+    config.js           URL web app Apps Script  ← ubah di sini bila URL berganti
+    main.js             titik masuk, memuat pengaturan lalu menjalankan modul lain
+    api.js              fetch GET/POST ke Apps Script
+    state.js            data bersama antarmodul
+    utils.js            tanggal WIB, escape HTML, localStorage, toast
+    tabs.js             navigasi tab
+    forms.js            validasi formulir dan pengiriman data
+    availability.js     tab Ketersediaan (harian & pekanan)
+    jurnal.js           tab Isi Jurnal
+    pesan.js            tab Pesan Lab dan pembatalan
+    riwayat.js          tab Riwayat Jurnal dan cetak
+  img/                  logo (WebP 1x/2x) dan favicon
+src/input.css           sumber Tailwind (warna sekolah, komponen)
+Code.gs                 backend, ditempel di Apps Script (tidak dipakai GitHub Pages)
+package.json            skrip build Tailwind
+```
+
+## Mengubah tampilan
+
+`assets/css/app.css` hanya berisi kelas yang benar-benar dipakai. Setelah menambah atau mengganti kelas Tailwind di HTML atau JS, build ulang:
+
+```bash
+npm install        # sekali saja
+npm run build      # menghasilkan assets/css/app.css
+npm run dev        # build otomatis setiap file disimpan
+```
+
+Kelas yang disusun di JavaScript harus ditulis utuh (`'bg-red-700'`, bukan `'bg-' + warna`) agar terdeteksi saat build.
+
+## Mencoba di komputer sendiri
+
+Modul JavaScript tidak jalan bila `index.html` dibuka langsung dari folder (`file://`). Jalankan server lokal:
+
+```bash
+python3 -m http.server 8000
+# buka http://localhost:8000
+```
+
+## Unggah ke GitHub Pages
+
+Commit semua file kecuali `node_modules/` (sudah ada di `.gitignore`). Bila perubahan belum tampil, tunggu beberapa menit lalu muat ulang dengan Ctrl+Shift+R.
