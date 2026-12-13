@@ -44,12 +44,12 @@
   <section id="login" class="mx-auto mt-6 max-w-sm" hidden>
     <div class="card">
       <h2 class="mb-1 text-lg font-bold">Masuk sebagai admin</h2>
-      <p class="hint mb-4">Kode ini bukan kode akses guru. Kode awalnya ada di Execution log Apps Script setelah <code>setup()</code> dijalankan.</p>
+      <p class="hint mb-4">Masukkan kode admin.</p>
       <form id="f-login" novalidate>
         <div class="field">
           <label class="label req" for="l-kode">Kode admin</label>
           <input class="input" type="password" id="l-kode" name="kode" required autocomplete="current-password" data-error="e-l-kode">
-          <span class="error-msg" id="e-l-kode">Masukkan kode admin.</span>
+          <span class="error-msg" id="e-l-kode">Kode admin wajib diisi.</span>
         </div>
         <button class="btn mt-4 w-full" type="submit">Masuk</button>
       </form>
