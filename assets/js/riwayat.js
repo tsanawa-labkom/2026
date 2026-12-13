@@ -1,5 +1,5 @@
 // Tab Riwayat Jurnal dan cetak.
-import { $, esc, shortLab, shortDate, longDate } from './utils.js';
+import { $, esc, shortLab, shortDate, longDate, loader } from './utils.js';
 import { apiGet } from './api.js';
 
 let lastRows = [];
@@ -7,7 +7,7 @@ let lastRows = [];
 async function loadRiwayat() {
   const out = $('#r-out');
   const from = $('#r-from').value, to = $('#r-to').value, lab = $('#r-lab').value;
-  out.innerHTML = '<p class="hint">Memuat…</p>';
+  out.innerHTML = loader();
   try {
     lastRows = (await apiGet({ action: 'jurnal', from, to })).filter((r) => !lab || r.Lab === lab);
     $('#print-range').textContent =

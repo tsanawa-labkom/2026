@@ -1,5 +1,5 @@
 // Tab Ringkasan dan Jurnal Belum Diisi (keduanya dari satu data ringkasan bulanan).
-import { $, $$, esc, shortLab, shortDate, longDate, monthLabel, todayStr, toast } from '../utils.js';
+import { $, $$, esc, shortLab, shortDate, longDate, monthLabel, todayStr, toast, loader } from '../utils.js';
 import { adminCall } from './session.js';
 import { pct, bar, tile, groupTable } from '../widgets.js';
 
@@ -58,7 +58,7 @@ function teksWA(s) {
 export async function loadSummary() {
   const out = $('#s-out');
   const bulan = $('#s-bulan').value;
-  out.innerHTML = '<div class="card"><p class="hint">Memuat…</p></div>';
+  out.innerHTML = `<div class="card">${loader()}</div>`;
   try {
     data = await adminCall('adminSummary', { bulan });
     $$('.print-bulan').forEach((el) => { el.textContent = monthLabel(data.bulan); });

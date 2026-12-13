@@ -48,7 +48,9 @@ async function init() {
   const { y, m } = parts(today);
   $('#r-from').value = `${y}-${String(m).padStart(2, '0')}-01`;
 
+  const selesaiMuat = () => $('#page-loader')?.remove();
   if (!connected) {
+    selesaiMuat();
     $('#setup-notice').hidden = false;
     $('#av-out').innerHTML = '<p class="hint">Belum terhubung.</p>';
     return;
@@ -56,6 +58,7 @@ async function init() {
   try {
     state.cfg = await apiGet({ action: 'config' });
   } catch (err) {
+    selesaiMuat();
     $('#av-out').innerHTML = `<p class="text-red-600 dark:text-red-400">Gagal memuat pengaturan: ${esc(err.message)}</p>`;
     return;
   }
@@ -65,6 +68,7 @@ async function init() {
   pairJam($('#p-mulai'), $('#p-selesai'));
   restoreSaved();
 
+  selesaiMuat();
   initBeranda();
   initAvailability();
   initJurnal();

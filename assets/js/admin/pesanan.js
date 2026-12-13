@@ -1,5 +1,5 @@
 // Tab Pemesanan: setujui/tolak permintaan, daftar semua pesanan, dan pembatalan oleh admin.
-import { $, esc, shortLab, shortDate, longDate, todayStr, toast } from '../utils.js';
+import { $, esc, shortLab, shortDate, longDate, todayStr, toast, loader } from '../utils.js';
 import { adminCall } from './session.js';
 import { loadSummary } from './ringkasan.js';
 
@@ -32,7 +32,7 @@ function kartu(p) {
 
 export async function loadPesanan() {
   const out = $('#ps-out'), box = $('#ps-menunggu');
-  out.innerHTML = '<p class="hint">Memuat…</p>';
+  out.innerHTML = loader();
   try {
     const list = await adminCall('adminPesanan', { from: $('#ps-from').value });
     const today = todayStr();
