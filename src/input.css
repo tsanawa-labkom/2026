@@ -88,8 +88,10 @@
 /* Cetak riwayat jurnal */
 @media print {
   body { background: #fff !important; color: #000 !important; font-size: 11pt; }
-  [role="tabpanel"]:not(#panel-riwayat) { display: none !important; }
-  #panel-riwayat { display: block !important; }
+  /* Halaman publik: yang dicetak hanya Riwayat Jurnal. Halaman admin: tab yang sedang dibuka. */
+  [data-page="publik"] [role="tabpanel"]:not(#panel-riwayat) { display: none !important; }
+  [data-page="publik"] #panel-riwayat { display: block !important; }
+  .card { break-inside: avoid; overflow: visible !important; }
   .card { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
   .tbl :is(th, td) { border-color: #000 !important; color: #000 !important; }
   .tbl th { background: #eee !important; }

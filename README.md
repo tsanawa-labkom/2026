@@ -5,7 +5,8 @@ MTs An-Nawawi 01 Berjan. Halaman statis untuk GitHub Pages, dengan Google Sheets
 ## Struktur
 
 ```
-index.html              halaman utama (markup saja)
+index.html              halaman utama untuk guru dan karyawan
+admin.html              dasbor Ka Lab (masuk dengan kode admin)
 assets/
   css/app.css           hasil build Tailwind (sudah jadi, ikut di-commit)
   js/
@@ -20,6 +21,7 @@ assets/
     jurnal.js           tab Isi Jurnal
     pesan.js            tab Pesan Lab dan pembatalan
     riwayat.js          tab Riwayat Jurnal dan cetak
+    admin/              modul dasbor: session, ringkasan, kendala, pesanan, pengaturan
   img/                  logo (WebP 1x/2x) dan favicon
 src/input.css           sumber Tailwind (warna sekolah, komponen)
 Code.gs                 backend, ditempel di Apps Script (tidak dipakai GitHub Pages)

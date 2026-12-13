@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dasbor Ka Lab · Jurnal Laboratorium Komputer</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#007a38">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script type="module" src="assets/js/admin/main.js"></script>
+</head>
+<body class="min-h-screen" data-page="admin">
+
+<header class="bg-brand-700 text-white print:hidden">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-3 py-3 sm:px-5">
+    <img src="assets/img/logo.webp" srcset="assets/img/logo.webp 1x, assets/img/logo@2x.webp 2x"
+         width="58" height="56" alt="Logo MTs An-Nawawi 01 Berjan" fetchpriority="high" class="h-12 w-auto sm:h-14">
+    <div class="mr-auto">
+      <h1 class="text-lg font-bold leading-tight sm:text-xl">Dasbor Kepala Laboratorium</h1>
+      <p class="text-sm text-brand-100">Jurnal Penggunaan Laboratorium Komputer · MTs An-Nawawi 01 Berjan</p>
+    </div>
+    <a href="./" class="rounded-lg px-3 py-1.5 text-sm text-white underline-offset-4 hover:underline">Halaman utama</a>
+    <button type="button" id="btn-keluar" class="rounded-lg border border-white/70 px-3 py-1.5 text-sm hover:bg-white/10" hidden>Keluar</button>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-2 pb-12 pt-3 sm:px-5 print:max-w-none print:p-0">
+
+  <!-- MASUK -->
+  <section id="login" class="mx-auto mt-6 max-w-sm" hidden>
+    <div class="card">
+      <h2 class="mb-1 text-lg font-bold">Masuk sebagai admin</h2>
+      <p class="hint mb-4">Kode admin berbeda dengan kode akses guru. Kode awal tertulis di Execution log saat <code>setup()</code> dijalankan.</p>
+      <form id="f-login" novalidate>
+        <div class="field">
+          <label class="label req" for="l-kode">Kode admin</label>
+          <input class="input" type="password" id="l-kode" name="kode" required autocomplete="current-password" data-error="e-l-kode">
+          <span class="error-msg" id="e-l-kode">Masukkan kode admin.</span>
+        </div>
+        <button class="btn mt-4 w-full" type="submit">Masuk</button>
+      </form>
+      <p id="login-msg" class="mt-3 text-sm text-red-600 dark:text-red-400" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- DASBOR -->
+  <div id="app" hidden>
+    <div role="tablist" aria-label="Menu admin"
+         class="mb-4 flex overflow-x-auto border-b border-slate-300 [scrollbar-width:none] dark:border-slate-700 print:hidden">
+      <button type="button" role="tab" class="tab" id="tab-ringkasan" aria-selected="true" tabindex="0">Ringkasan</button>
+      <button type="button" role="tab" class="tab" id="tab-belum" aria-selected="false" tabindex="-1">Jurnal Belum Diisi <span id="badge-belum" class="ml-1 rounded-full bg-amber-100 px-2 text-xs font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100" hidden></span></button>
+      <button type="button" role="tab" class="tab" id="tab-kendala" aria-selected="false" tabindex="-1">Kendala <span id="badge-kendala" class="ml-1 rounded-full bg-red-100 px-2 text-xs font-semibold text-red-800 dark:bg-red-900 dark:text-red-100" hidden></span></button>
+      <button type="button" role="tab" class="tab" id="tab-pesanan" aria-selected="false" tabindex="-1">Pemesanan</button>
+      <button type="button" role="tab" class="tab" id="tab-pengaturan" aria-selected="false" tabindex="-1">Pengaturan</button>
+    </div>
+
+    <!-- RINGKASAN -->
+    <section role="tabpanel" id="panel-ringkasan" aria-labelledby="tab-ringkasan">
+      <div class="card flex flex-wrap items-end gap-3 print:hidden">
+        <div class="field">
+          <label class="label" for="s-bulan">Bulan</label>
+          <input class="input" type="month" id="s-bulan">
+        </div>
+        <button type="button" class="btn" id="s-muat">Tampilkan</button>
+        <button type="button" class="btn btn-ghost" id="s-cetak">Cetak rekap</button>
+      </div>
+      <div class="mb-3 hidden items-center justify-center gap-4 text-center print:flex">
+        <img src="assets/img/logo@2x.webp" width="58" height="56" alt="">
+        <div>
+          <strong>REKAP PENGGUNAAN LABORATORIUM KOMPUTER</strong><br>
+          MTs An-Nawawi 01 Berjan<br>
+          <span class="print-bulan"></span>
+        </div>
+      </div>
+      <div id="s-out" aria-live="polite"><div class="card"><p class="hint">Memuat…</p></div></div>
+    </section>
+
+    <!-- BELUM DIISI -->
+    <section role="tabpanel" id="panel-belum" aria-labelledby="tab-belum" hidden>
+      <div class="card">
+        <div class="mb-3 flex flex-wrap items-center gap-3">
+          <h2 class="mr-auto text-lg font-bold">Jurnal belum diisi · <span class="print-bulan"></span></h2>
+          <button type="button" class="btn btn-ghost print:hidden" id="b-salin">Salin untuk WhatsApp</button>
+          <button type="button" class="btn btn-ghost print:hidden" id="b-cetak">Cetak</button>
+        </div>
+        <p class="hint mb-3 print:hidden">Sesi dari jadwal tetap dan pemesanan yang sudah lewat tetapi belum ada jurnalnya. Bulan dipilih di tab Ringkasan. Tanggal libur di sheet <b>Libur</b> tidak dihitung.</p>
+        <div id="b-out" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- KENDALA -->
+    <section role="tabpanel" id="panel-kendala" aria-labelledby="tab-kendala" hidden>
+      <div class="card flex flex-wrap items-end gap-3">
+        <div class="field">
+          <label class="label" for="k-filter">Tampilkan</label>
+          <select class="input" id="k-filter">
+            <option value="terbuka">Belum selesai</option>
+            <option value="semua">Semua</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-ghost" id="k-muat">Muat ulang</button>
+      </div>
+      <div id="k-out" aria-live="polite"></div>
+    </section>
+
+    <!-- PEMESANAN -->
+    <section role="tabpanel" id="panel-pesanan" aria-labelledby="tab-pesanan" hidden>
+      <div class="card">
+        <div class="mb-3 flex flex-wrap items-end gap-3">
+          <div class="field">
+            <label class="label" for="ps-from">Mulai tanggal</label>
+            <input class="input" type="date" id="ps-from">
+          </div>
+          <button type="button" class="btn btn-ghost" id="ps-muat">Tampilkan</button>
+        </div>
+        <div id="ps-out" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- PENGATURAN -->
+    <section role="tabpanel" id="panel-pengaturan" aria-labelledby="tab-pengaturan" hidden>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div class="card mb-0">
+          <h2 class="mb-1 text-lg font-bold">Kode akses guru</h2>
+          <p class="hint mb-4">Dipakai guru dan karyawan saat mengisi jurnal dan memesan lab. Setelah diganti, beri tahu kode baru lewat grup.</p>
+          <form id="f-kode-guru" novalidate>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div class="field">
+                <label class="label req" for="g-baru">Kode baru</label>
+                <input class="input" type="text" id="g-baru" name="kodeBaru" required minlength="6" pattern="\S+" autocomplete="off" data-error="e-g-baru">
+                <span class="error-msg" id="e-g-baru">Minimal 6 karakter, tanpa spasi.</span>
+              </div>
+              <div class="field">
+                <label class="label req" for="g-ulang">Ulangi kode baru</label>
+                <input class="input" type="text" id="g-ulang" required autocomplete="off" data-error="e-g-ulang">
+                <span class="error-msg" id="e-g-ulang">Harus sama dengan kode baru.</span>
+              </div>
+            </div>
+            <button class="btn mt-4" type="submit">Simpan kode guru</button>
+          </form>
+        </div>
+        <div class="card mb-0">
+          <h2 class="mb-1 text-lg font-bold">Kode admin</h2>
+          <p class="hint mb-4">Hanya untuk Ka Lab. Jangan dibagikan.</p>
+          <form id="f-kode-admin" novalidate>
+            <div class="grid gap-3 sm:grid-cols-3">
+              <div class="field">
+                <label class="label req" for="a-lama">Kode lama</label>
+                <input class="input" type="password" id="a-lama" name="kodeLama" required autocomplete="current-password">
+              </div>
+              <div class="field">
+                <label class="label req" for="a-baru">Kode baru</label>
+                <input class="input" type="password" id="a-baru" name="kodeBaru" required minlength="6" pattern="\S+" autocomplete="new-password" data-error="e-a-baru">
+                <span class="error-msg" id="e-a-baru">Minimal 6 karakter, tanpa spasi.</span>
+              </div>
+              <div class="field">
+                <label class="label req" for="a-ulang">Ulangi</label>
+                <input class="input" type="password" id="a-ulang" required autocomplete="new-password" data-error="e-a-ulang">
+                <span class="error-msg" id="e-a-ulang">Harus sama dengan kode baru.</span>
+              </div>
+            </div>
+            <button class="btn mt-4" type="submit">Simpan kode admin</button>
+          </form>
+        </div>
+      </div>
+      <div class="card mt-4">
+        <h2 class="mb-2 text-lg font-bold">Diubah langsung di Google Sheets</h2>
+        <ul class="list-disc space-y-1 pl-5 text-sm">
+          <li><b>Jadwal</b>: jadwal tetap mingguan (Hari, Jam Mulai, Jam Selesai, Lab, Kelas, Mapel, Guru).</li>
+          <li><b>Master</b>: daftar nama guru/karyawan dan kelas untuk saran isian.</li>
+          <li><b>Libur</b>: tanggal libur (kolom Sampai diisi bila libur lebih dari sehari). Tanggal ini tertutup untuk pemesanan dan tidak dihitung sebagai jurnal belum diisi.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"
+     class="pointer-events-none fixed bottom-4 left-1/2 max-w-[min(92vw,520px)] -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2.5 text-white opacity-0 shadow-lg transition-opacity dark:bg-slate-100 dark:text-slate-900 print:hidden"></div>
+</body>
+</html>

@@ -14,6 +14,6 @@ export async function apiPost(body) {
   // Tanpa header Content-Type agar tidak memicu preflight CORS (Apps Script tidak mendukungnya).
   const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
   const j = await res.json();
-  if (!j.ok) throw new Error(j.error || 'Gagal menyimpan.');
+  if (!j.ok) throw Object.assign(new Error(j.error || 'Gagal menyimpan.'), { code: j.code || '' });
   return j.data;
 }

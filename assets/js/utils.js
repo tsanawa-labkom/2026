@@ -33,3 +33,5 @@ export function toast(msg, isErr = false) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('opacity-100'), isErr ? 7000 : 4000);
 }
+
+export function monthLabel(ym) { const [y, m] = ym.split('-').map(Number); return `${BULAN[m - 1]} ${y}`; }

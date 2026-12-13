@@ -27,7 +27,7 @@ function istirahatRow(cols) {
 function renderDay(av) {
   const { cfg } = state;
   const title = `<p class="mb-2 font-bold">${esc(longDate(av.tanggal))}</p>`;
-  if (av.libur) return `${title}<p>Hari libur, laboratorium tidak dijadwalkan.</p>`;
+  if (av.libur) return `${title}<p>Libur${av.keterangan ? ': ' + esc(av.keterangan) : ''}. Laboratorium tidak dijadwalkan.</p>`;
   const future = av.tanggal >= todayStr();
   let rows = '';
   for (const j of cfg.jam) {
@@ -60,6 +60,7 @@ function renderWeek(days) {
   for (const j of cfg.jam) {
     rows += `<tr><td class="whitespace-nowrap">Jam ke-${j.ke}<small class="block text-slate-500 dark:text-slate-400">${j.mulai}</small></td>`;
     for (const d of days) {
+      if (d.libur) { rows += `<td class="text-center text-xs text-slate-500 dark:text-slate-400" title="${esc(d.keterangan || 'Libur')}">Libur</td>`; continue; }
       rows += '<td class="text-center">' + cfg.labs.map((lab, i) => {
         const it = itemAt(d, lab, j.ke);
         const cls = !it ? 'chip-free' : it.sumber === 'Pemesanan' ? 'chip-book' : 'chip-busy';
